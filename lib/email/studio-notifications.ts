@@ -1,6 +1,6 @@
 import type { Pool } from "pg";
-import { emailProviderKey } from "./provider-config";
-import { sendUnisenderEmail, type EmailMessage } from "./unisender-transport";
+import { configuredEmailSender } from "./send-provider-email";
+import type { EmailMessage } from "./unisender-transport";
 import { orderNotificationText } from "../telegram-transport";
 import {
   sendStudioTelegram,
@@ -83,13 +83,13 @@ export async function sendStudioNotification(
   env: Record<string, string | undefined> = process.env,
   request: typeof fetch = fetch,
 ): Promise<StudioNotificationState> {
-  const key = emailProviderKey("order_" + event, env);
+  const send = configuredEmailSender("order_" + event, env);
   const telegram = env.STUDIO_NOTIFICATION_CHANNEL === "telegram";
   if (
     env.NOTIFICATIONS_ENABLED !== "true" ||
     (telegram
       ? !studioTelegramConfigured(env)
-      : env.STUDIO_NOTIFICATION_CHANNEL !== "email" || !key)
+      : env.STUDIO_NOTIFICATION_CHANNEL !== "email" || !send)
   )
     return "disabled";
   const client = await db.connect();
@@ -130,11 +130,7 @@ export async function sendStudioNotification(
   }
   const result = telegram
     ? await sendStudioTelegram(order, event, env, request)
-    : await sendUnisenderEmail(
-        key!,
-        studioEmailMessage(order, event, order.id, env),
-        request,
-      );
+    : await send!(studioEmailMessage(order, event, order.id, env), request);
   const state =
     result.state === "accepted"
       ? "sent"

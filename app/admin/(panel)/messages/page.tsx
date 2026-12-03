@@ -15,6 +15,7 @@ import {
   emailKindLabels,
 } from "@/lib/email/preview";
 import type { TemplateKind } from "@/lib/email/templates";
+import { configuredEmailSender } from "@/lib/email/send-provider-email";
 export const dynamic = "force-dynamic";
 export default async function MessagesPage() {
   await requireAdmin();
@@ -34,6 +35,9 @@ export default async function MessagesPage() {
   if (settings.error || templates.error || messages.error || blocks.error)
     throw new Error("Не удалось загрузить почту");
   const s = settings.data;
+  const postbox = process.env.EMAIL_PROVIDER === "postbox";
+  const mailReady = configuredEmailSender("order_created", process.env) &&
+    configuredEmailSender("collection", process.env);
   return (
     <div className="space-y-8">
       <h1 className="font-display text-page">Сообщения</h1>
@@ -60,7 +64,11 @@ export default async function MessagesPage() {
           : "Транспорт отключён переменной приложения."}
       </p>
       <p className="text-sm text-stone-600">
-        {process.env.UNISENDER_GO_SERVICE_API_KEY &&
+        {postbox
+          ? mailReady
+            ? "Отправка через Yandex Cloud Postbox настроена. Письма о заказах и рассылки разделены; отписка от рассылки не отключает письма о заказах."
+            : "Настройка Yandex Cloud Postbox не завершена: проверьте параметры почты в приложении."
+          : process.env.UNISENDER_GO_SERVICE_API_KEY &&
         process.env.UNISENDER_GO_MARKETING_API_KEY &&
         process.env.UNISENDER_GO_SERVICE_API_KEY !==
           process.env.UNISENDER_GO_MARKETING_API_KEY
@@ -285,7 +293,7 @@ export default async function MessagesPage() {
       ))}
       <p>
         Неопределённые отправки автоматически не повторяются. Проверьте журнал
-        Unisender Go по идентификатору перед дальнейшими действиями.
+        {postbox ? "Yandex Cloud Postbox" : "Unisender Go"} по идентификатору перед дальнейшими действиями.
       </p>
     </div>
   );

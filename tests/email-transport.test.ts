@@ -1,3 +1,10 @@
+import { createHmac } from "node:crypto";
+import { SESv2Client } from "@aws-sdk/client-sesv2";
+import {
+  postboxDeliveryEvent,
+  verifyPostboxEventSignature,
+} from "../lib/email/postbox-events";
+import { sendPostboxEmail } from "../lib/email/postbox-transport";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -159,4 +166,81 @@ test("identical project keys disable sending instead of mixing unsubscribe lists
   };
   assert.equal(emailProviderKey("order_paid", env), undefined);
   assert.equal(emailProviderKey("restock", env), undefined);
+});
+
+test("Postbox preserves sender and reply-to and limits one-click unsubscribe to marketing", async () => {
+  const options = {
+    accessKeyId: "test-id",
+    secretAccessKey: "test-secret",
+    configurationSet: "roota-orders",
+    marketing: false,
+  };
+  const client = new SESv2Client({ region: "ru-central1" });
+  const commands: Array<Parameters<typeof client.send>[0]> = [];
+  client.send = (async (command: Parameters<typeof client.send>[0]) => {
+    commands.push(command);
+    return { MessageId: "postbox-job" };
+  }) as typeof client.send;
+  const tagged = { ...message, metadata: { message_id: "roota-id" } };
+  assert.deepEqual(await sendPostboxEmail(tagged, options, client), {
+    state: "accepted",
+    jobId: "postbox-job",
+  });
+  await sendPostboxEmail(tagged, { ...options, marketing: true }, client);
+  const inputs = commands.map(
+    (command) =>
+      (command as unknown as { input: Record<string, unknown> }).input,
+  );
+  assert.equal(inputs[0].FromEmailAddress, "ROOTA <hello@roota.moscow>");
+  assert.deepEqual(inputs[0].ReplyToAddresses, ["hello@roota.moscow"]);
+  assert.deepEqual(inputs[0].EmailTags, [
+    { Name: "message_id", Value: "roota-id" },
+  ]);
+  assert.equal(inputs[0].ListManagementOptions, undefined);
+  assert.deepEqual(inputs[1].ListManagementOptions, {
+    ContactListName: "roota-marketing",
+  });
+});
+
+test("Postbox relay authenticates the exact body and records only relevant events", () => {
+  const mail = {
+    messageId: "postbox-job",
+    commonHeaders: { to: ["Buyer <buyer@example.com>"] },
+    tags: { message_id: ["roota-id"] },
+  };
+  const raw = JSON.stringify([{ eventType: "Delivery", mail }]);
+  const signature = createHmac("sha256", "test-secret")
+    .update(raw)
+    .digest("hex");
+  assert.equal(
+    verifyPostboxEventSignature(raw, signature, "test-secret"),
+    true,
+  );
+  assert.equal(
+    verifyPostboxEventSignature(raw + " ", signature, "test-secret"),
+    false,
+  );
+  assert.deepEqual(postboxDeliveryEvent({ eventType: "Delivery", mail }), {
+    email: "buyer@example.com",
+    state: "delivered",
+    job_id: "postbox-job",
+    metadata: { message_id: "roota-id" },
+  });
+  assert.equal(postboxDeliveryEvent({ eventType: "Send", mail }), null);
+  assert.equal(
+    postboxDeliveryEvent({
+      eventType: "Subscription",
+      mail,
+      subscription: { contactList: "other" },
+    }),
+    null,
+  );
+  assert.equal(
+    postboxDeliveryEvent({
+      eventType: "Subscription",
+      mail,
+      subscription: { contactList: "roota-marketing" },
+    })?.state,
+    "unsubscribed",
+  );
 });

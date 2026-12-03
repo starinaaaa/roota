@@ -3,17 +3,23 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { createServerClient } from "@/lib/db";
 import { revalidatePath } from "next/cache";
-import { emailProviderKey } from "@/lib/email/provider-config";
+import { configuredEmailSender } from "@/lib/email/send-provider-email";
 import { templateKinds } from "@/lib/email/templates";
 import { renderEmailPreview, reviewPreviewVariants } from "@/lib/email/preview";
-import { sendUnisenderEmail } from "@/lib/email/unisender-transport";
 import { randomUUID } from "node:crypto";
 import { studioEmailMessage } from "@/lib/email/studio-notifications";
 
+function configuredTestSender(kind: string) {
+  return configuredEmailSender(kind, {
+    ...process.env,
+    EMAIL_PROVIDER: process.env.EMAIL_TEST_PROVIDER || process.env.EMAIL_PROVIDER,
+  });
+}
+
 export async function testStudioNotification() {
   await requireAdmin();
-  const key = emailProviderKey("order_created", process.env);
-  if (!key) throw new Error("API-ключ почты не настроен");
+  const send = configuredTestSender("order_created");
+  if (!send) throw new Error("API-ключ почты не настроен");
   const id = randomUUID(),
     db = createServerClient();
   const logged = await db.from("email_messages").insert({
@@ -39,7 +45,7 @@ export async function testStudioNotification() {
     id,
     { ...process.env, APP_ENV: "migration" },
   );
-  const result = await sendUnisenderEmail(key, {
+  const result = await send({
     ...message,
     metadata: { message_id: id },
   });
@@ -58,7 +64,7 @@ export async function testStudioNotification() {
     })
     .eq("id", id)
     .eq("claim", id);
-  if (saved.error) throw new Error("Проверьте журнал UniSender перед повтором");
+  if (saved.error) throw new Error("Проверьте журнал почтового сервиса перед повтором");
   revalidatePath("/admin/messages");
 }
 export async function saveEmailSettings(form: FormData) {
@@ -109,8 +115,8 @@ export async function saveEmailTemplate(form: FormData) {
 export async function testEmailTemplate(form: FormData) {
   await requireAdmin();
   const kind = z.enum(templateKinds).parse(form.get("kind"));
-  const key = emailProviderKey(kind, process.env);
-  if (!key) throw new Error("API-ключ не настроен");
+  const send = configuredTestSender(kind);
+  if (!send) throw new Error("API-ключ не настроен");
   const { data: t, error } = await createServerClient()
     .from("email_templates")
     .select("subject,body")
@@ -131,7 +137,7 @@ export async function testEmailTemplate(form: FormData) {
     payload: { test: true },
   });
   if (queueError) throw new Error("Не удалось записать тест в журнал");
-  const result = await sendUnisenderEmail(key, {
+  const result = await send({
     to: "hello@roota.moscow",
     idempotenceKey: messageId,
     metadata: { message_id: messageId },
@@ -149,15 +155,15 @@ export async function testEmailTemplate(form: FormData) {
       last_error:
         result.state === "accepted"
           ? null
-          : "Проверьте статус теста в Unisender перед повтором",
+          : "Проверьте статус теста у почтового провайдера перед повтором",
       updated_at: new Date().toISOString(),
     })
     .eq("id", messageId)
     .eq("state", "sending");
   if (saveError)
-    throw new Error("Проверьте доставку теста в Unisender перед повтором");
+    throw new Error("Проверьте доставку теста у почтового провайдера перед повтором");
   if (result.state !== "accepted")
-    throw new Error("Проверьте статус в Unisender перед повтором");
+    throw new Error("Проверьте статус у почтового провайдера перед повтором");
   revalidatePath("/admin/messages");
 }
 export async function cancelEmailMessage(form: FormData) {

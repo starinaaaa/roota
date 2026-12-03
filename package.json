@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1152.0",
+    "@aws-sdk/client-sesv2": "3.1152.0",
     "@aws-sdk/s3-request-presigner": "3.1152.0",
     "@robokassa/sdk": "1.0.0",
     "@tesseract.js-data/eng": "1.0.0",

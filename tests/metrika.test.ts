@@ -158,6 +158,7 @@ test("browser consent, server exclusion, safe URLs, five checkout goals and canc
     localStorage: { getItem: (key: string) => storage.get(key) ?? null },
     document: {
       title: "Оформление",
+      referrer: "https://roota.moscow/order/private-link",
       head: { appendChild: () => assert.fail("fake ym should avoid network") },
     },
     window: {
@@ -197,6 +198,15 @@ test("browser consent, server exclusion, safe URLs, five checkout goals and canc
     await visitMetrikaPage("/checkout");
     await visitMetrikaPage("/checkout");
     assert.equal(calls.filter((c) => c[1] === "init").length, 1);
+    assert.equal(
+      (calls.find((c) => c[1] === "init")![2] as { referrer: string }).referrer,
+      "https://roota.moscow/",
+    );
+    assert.equal(
+      (calls.find((c) => c[1] === "hit")![3] as { referer: string }).referer,
+      "https://roota.moscow/",
+    );
+    assert.ok(!JSON.stringify(calls).includes("private-link"));
     assert.equal(calls.filter((c) => c[1] === "hit").length, 1);
     assert.equal(calls.filter((c) => c[2] === "checkout_opened").length, 1);
     for (const [name, method] of [

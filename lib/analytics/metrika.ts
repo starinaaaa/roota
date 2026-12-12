@@ -108,13 +108,13 @@ export async function visitMetrikaPage(path: string) {
       trackLinks: false,
       trackHash: false,
       url: location.origin + path,
-      referrer: "",
+      referrer: location.origin + "/",
     });
     active = true;
   }
   if (lastPage !== path) {
     ym("hit", location.origin + path, {
-      referer: lastPage ? location.origin + lastPage : "",
+      referer: location.origin + (lastPage || "/"),
       title: path === "/checkout" ? "Оформление заказа" : document.title,
     });
     lastPage = path;

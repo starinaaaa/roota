@@ -1,4 +1,5 @@
 "use server";
+import { associateMetrikaPayment } from "@/lib/analytics/metrika-server";
 import { checkoutIssue } from "@/lib/analytics/checkout-errors";
 import { getPool } from "@/lib/db/pool";
 import { recordFunnelEvent } from "@/lib/analytics/server";
@@ -230,6 +231,7 @@ export async function createOrder(
   formData: unknown,
   requestKey: unknown,
   expectedTotal: unknown,
+  metrikaClientId?: unknown,
 ): Promise<CreateOrderResult> {
   const result = await createOrderInternal(formData, requestKey, expectedTotal);
   if (!result.success) {
@@ -244,6 +246,10 @@ export async function createOrder(
     } catch {
       /* Diagnostics must never change the checkout result. */
     }
+  }
+  if (result.success && result.paymentId) {
+    try { await associateMetrikaPayment(result.paymentId, metrikaClientId); }
+    catch { console.warn("metrika_payment_association_failed"); }
   }
   if (result.success) {
     try {

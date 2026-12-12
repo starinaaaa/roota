@@ -1,3 +1,4 @@
+import { sendMetrikaPurchases } from "@/lib/analytics/metrika-server";
 import { after, NextRequest } from "next/server";
 import { createServerClient } from "@/lib/db";
 import { processEmailQueue } from "@/lib/email/queue";
@@ -119,6 +120,10 @@ async function processNotification(fields: Record<string, string>) {
     mode: data.mode,
   });
   if (data.mode === "live" && data.order_id) {
+    after(async () => {
+      try { await sendMetrikaPurchases(); }
+      catch { console.warn("metrika_purchase_delivery_pending"); }
+    });
     after(async () => {
       try {
         await processEmailQueue();

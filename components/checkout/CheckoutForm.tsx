@@ -12,11 +12,11 @@ import GardenCartItem from "@/components/garden/GardenCartItem";
 import { trackCheckoutProgress } from "@/lib/analytics/checkout-client";
 import { bindPrepositions } from "@/lib/typography";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import Image from "@/components/ui/StoreImage";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { formatPrice } from "@/lib/format-price";
+import { checkoutGoal, metrikaClientId, stopMetrika } from "@/lib/analytics/metrika";
 import { createOrder } from "@/lib/actions/orders";
 import { checkReviewPromo } from "@/lib/actions/review-rewards";
 import { normalizeRussianPhone } from "@/lib/contacts";
@@ -53,7 +53,6 @@ export default function CheckoutForm({
   reviewOnly = false,
   preorderReadyOn,
 }: Props) {
-  const router = useRouter();
   const requestKey = useRef<string | null>(null);
   const submitting = useRef(false);
 
@@ -391,7 +390,7 @@ export default function CheckoutForm({
     // The server reads the cart and verifies the total; no items are trusted from the browser.
     let result;
     try {
-      result = await createOrder({ ...formData, promoCode: activePromo?.code ?? "" }, requestKey.current, finalTotal);
+      result = await createOrder({ ...formData, promoCode: activePromo?.code ?? "" }, requestKey.current, finalTotal, await metrikaClientId());
     } catch {
       result = {
         code: "NETWORK_ERROR",
@@ -401,10 +400,12 @@ export default function CheckoutForm({
     }
 
     if (result.success) {
+      if (result.paymentId) await checkoutGoal("payment_started", formData.deliveryMethod!);
       try {
         localStorage.removeItem(storageKey);
       } catch {}
-      router.push(
+      stopMetrika();
+      window.location.assign(
         result.paymentId
           ? `/payment/${result.paymentId}`
           : `/order-success?id=${result.orderId}`,
@@ -446,12 +447,12 @@ export default function CheckoutForm({
           id="checkout-form"
           onSubmit={handleSubmit}
           onBlurCapture={contactDraft.flush}
-          className="space-y-8"
+          className="ym-disable-keys space-y-8"
           noValidate
         >
           <fieldset disabled={pending} className="space-y-8">
             {/* Контактные данные */}
-            <fieldset className="space-y-5">
+            <fieldset className="ym-hide-content ym-disable-keys space-y-5">
               <legend className="font-display text-price text-stone-900 mb-6">
                 Контактные данные
               </legend>
@@ -584,7 +585,7 @@ export default function CheckoutForm({
               ))}
             </fieldset>
             {courier ? (
-              <div className="space-y-3">
+              <div className="ym-hide-content ym-disable-keys space-y-3">
                 <fieldset className="space-y-3">
                   <legend className="font-body text-ui">Где согласовать доставку? *</legend>
                   <div className="flex flex-wrap gap-4">
@@ -606,7 +607,7 @@ export default function CheckoutForm({
                 </p>
               </div>
             ) : (
-              <DeliverySelector
+              <div className="ym-hide-content ym-disable-keys"><DeliverySelector
                 phone={formData.phone}
                 splitShipments={formData.splitShipments}
                 cartKey={cartKey}
@@ -614,11 +615,11 @@ export default function CheckoutForm({
                 onQuote={receiveQuote}
                 initialSelection={initialDelivery.current}
                 onSelection={saveDeliveryDraft}
-              />
+              /></div>
             )}
 
             {/* Комментарий */}
-            <div className="space-y-2">
+            <div className="ym-hide-content ym-disable-keys space-y-2">
               <label
                 htmlFor="comment"
                 className="font-display text-price text-stone-900 block"
@@ -632,7 +633,7 @@ export default function CheckoutForm({
                 onChange={handleChange}
                 placeholder="Пожелания к заказу"
                 rows={3}
-                className="
+                className="ym-disable-keys
                   w-full border border-stone-200 bg-transparent
                   font-body text-ui text-stone-800
                   px-4 py-3 resize-none
@@ -722,7 +723,7 @@ export default function CheckoutForm({
                 <input id="promoCode" value={promoInput} maxLength={40} autoComplete="off" spellCheck={false}
                   disabled={pending || promoPending || reviewOnly} aria-describedby="promo-help" aria-invalid={Boolean(promoError)}
                   onChange={e=>{setPromoInput(e.target.value.toUpperCase());setPromo(null);setPromoError("");requestKey.current=null;}}
-                  className="min-w-0 flex-1 border border-stone-200 bg-transparent px-3 py-3 text-ui" />
+                  className="ym-disable-keys min-w-0 flex-1 border border-stone-200 bg-transparent px-3 py-3 text-ui" />
                 <button type="button" onClick={applyPromo} disabled={pending || promoPending || reviewOnly || !promoInput.trim()}
                   className="border border-stone-300 px-3 text-ui disabled:opacity-50">{promoPending ? "Проверяем…" : "Применить"}</button>
               </div>
@@ -975,8 +976,8 @@ function Field({
           required={required}
           className={
             prefix
-              ? "w-full min-w-0 border-0 bg-transparent font-body text-ui text-stone-800 pl-0 py-3 placeholder:text-stone-600 focus:outline-none"
-              : `
+              ? "ym-disable-keys w-full min-w-0 border-0 bg-transparent font-body text-ui text-stone-800 pl-0 py-3 placeholder:text-stone-600 focus:outline-none"
+              : `ym-disable-keys
           w-full border border-stone-200 bg-transparent
           font-body text-ui text-stone-800
           px-4 py-3

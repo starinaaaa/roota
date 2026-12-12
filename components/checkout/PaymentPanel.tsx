@@ -151,7 +151,7 @@ export default function PaymentPanel({
   }
   const paid = status === "paid";
   return (
-    <div className="pt-24 md:pt-32 min-h-screen">
+    <div className="ym-hide-content pt-24 md:pt-32 min-h-screen">
       {form && !paid && !expired && (
         <Script
           id="robokassa-iframe"

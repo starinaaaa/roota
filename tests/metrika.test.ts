@@ -180,6 +180,7 @@ test("browser consent, server exclusion, safe URLs, five checkout goals and canc
     });
   }
   try {
+    await checkoutGoal("checkout_opened", "ozon_point");
     await visitMetrikaPage("/checkout");
     assert.equal(calls.length, 0);
     assert.equal(lookups, 0);
@@ -208,6 +209,18 @@ test("browser consent, server exclusion, safe URLs, five checkout goals and canc
     assert.equal(calls.filter((c) => c[1] === "reachGoal").length, 5);
     await checkoutGoal("purchase_paid", "ozon_point");
     assert.equal(calls.filter((c) => c[1] === "reachGoal").length, 5);
+    location.pathname = "/catalog";
+    location.search = "?category=plates&sort=price_asc";
+    await visitMetrikaPage("/catalog");
+    assert.equal(calls.filter((c) => c[1] === "hit").length, 2);
+    location.pathname = "/checkout";
+    location.search = "";
+    await visitMetrikaPage("/checkout");
+    assert.equal(
+      calls.filter((c) => c[2] === "checkout_opened").length,
+      1,
+      "empty checkout is not an opened form",
+    );
     stopMetrika();
     location.pathname = "/payment/private";
     const count = calls.length;

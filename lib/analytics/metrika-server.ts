@@ -15,7 +15,7 @@ export async function metrikaEligible() {
     return false;
   const jar = await cookies();
   const session = jar.get("cart_session")?.value;
-  if (!session || jar.get("analytics_excluded")) return false;
+  if (jar.get("analytics_excluded")) return false;
   // Treat any admin-auth session cookie as excluded even during an auth outage.
   if (
     jar
@@ -25,9 +25,11 @@ export async function metrikaEligible() {
       ) ||
     (await getAdmin())
   ) {
-    await excludeAnalyticsSession(session);
+    if (session) await excludeAnalyticsSession(session);
     return false;
   }
+  // Public views do not require a shopping-cart cookie; payment association still does.
+  if (!session) return true;
   const { rows } = await getPool().query(
     "select 1 from public.analytics_excluded_sessions where id=md5($1)",
     [session],

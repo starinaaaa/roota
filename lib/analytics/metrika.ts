@@ -24,6 +24,8 @@ let active = false;
 let lastPage = "";
 let generation = 0;
 let eligibility: Promise<boolean> | undefined;
+let checkoutMethod: string | undefined;
+let checkoutOpenedSent = false;
 
 export function analyticsAllowed() {
   try {
@@ -41,8 +43,11 @@ function publicLocation(path: string) {
   // Webvisor can read the real location: never load it on token/query URLs.
   return [...new URLSearchParams(location.search)].every(
     ([key, value]) =>
-      /^(utm_(source|medium|campaign|content|term)|_?ym_debug)$/.test(key) &&
-      /^[\p{L}\p{N}_. -]{0,100}$/u.test(value),
+      (/^(utm_(source|medium|campaign|content|term)|_?ym_debug)$/.test(key) &&
+        /^[\p{L}\p{N}_. -]{0,100}$/u.test(value)) ||
+      (path === "/catalog" &&
+        ((key === "category" && /^[a-z0-9_-]{1,80}$/.test(value)) ||
+          (key === "sort" && /^(newest|price_asc|price_desc)$/.test(value)))),
   );
 }
 export function stopMetrika() {
@@ -50,12 +55,17 @@ export function stopMetrika() {
   if (active) ym("destruct");
   active = false;
   lastPage = "";
+  checkoutOpenedSent = false;
 }
 export function resetMetrikaConsent() {
   eligibility = undefined;
   if (!analyticsAllowed()) stopMetrika();
 }
 export async function visitMetrikaPage(path: string) {
+  if (path !== "/checkout") {
+    checkoutMethod = undefined;
+    checkoutOpenedSent = false;
+  }
   if (!analyticsAllowed() || !publicLocation(path)) {
     stopMetrika();
     return;
@@ -108,7 +118,10 @@ export async function visitMetrikaPage(path: string) {
       title: path === "/checkout" ? "Оформление заказа" : document.title,
     });
     lastPage = path;
-    if (path === "/checkout") ym("reachGoal", "checkout_opened");
+  }
+  if (path === "/checkout" && checkoutMethod && !checkoutOpenedSent) {
+    ym("reachGoal", "checkout_opened", { delivery_method: checkoutMethod });
+    checkoutOpenedSent = true;
   }
 }
 const goals = new Set([
@@ -119,6 +132,8 @@ const goals = new Set([
   "payment_started",
 ]);
 export async function checkoutGoal(name: string, method: string) {
+  if (name === "checkout_opened" && location.pathname === "/checkout")
+    checkoutMethod = method;
   if (
     !goals.has(name) ||
     !analyticsAllowed() ||
@@ -126,7 +141,13 @@ export async function checkoutGoal(name: string, method: string) {
   )
     return;
   await visitMetrikaPage("/checkout");
-  if (!active || !analyticsAllowed() || !publicLocation("/checkout")) return;
+  if (
+    !active ||
+    !analyticsAllowed() ||
+    !publicLocation("/checkout") ||
+    name === "checkout_opened"
+  )
+    return;
   if (name === "payment_started") {
     await new Promise<void>((resolve) => {
       const timer = setTimeout(resolve, 400);

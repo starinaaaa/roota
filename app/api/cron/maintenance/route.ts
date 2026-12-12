@@ -1,3 +1,4 @@
+import { sendMetrikaPurchases } from "@/lib/analytics/metrika-server";
 import { createServerClient } from '@/lib/db';
 import { revalidateTag } from 'next/cache';
 export const runtime='nodejs';
@@ -7,6 +8,7 @@ export async function GET(request:Request) {
   const db=createServerClient();
   const {error}=await db.rpc('release_expired_reservations');
   if(error) return Response.json({error:'Задание не выполнено'},{status:503});
+  try { await sendMetrikaPurchases(); } catch { console.warn('metrika_purchase_delivery_pending'); }
   revalidateTag('catalog',{expire:0});
   const cleanup=await db.rpc('clean_old_carts');
   return Response.json({ok:!cleanup.error},{status:cleanup.error?503:200});

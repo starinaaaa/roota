@@ -2,6 +2,7 @@ import { formatPrice } from "@/lib/format-price";
 import { truffleBadge } from "@/lib/product-badge";
 import { bindPrepositions } from "@/lib/typography";
 import type { Product } from "@/types";
+import TruffleCollectionDescription from "./TruffleCollectionDescription";
 import ProductSpecs from "./ProductSpecs";
 
 export default function TruffleProductInfo({ product, partnerUrl }: { product: Product; partnerUrl: string }) {
@@ -15,6 +16,7 @@ export default function TruffleProductInfo({ product, partnerUrl }: { product: P
         <p className="font-body text-copy">{formatPrice(product.price)}</p>
       </div>
       {product.description && <p className="font-body text-copy leading-relaxed whitespace-pre-wrap">{bindPrepositions(product.description)}</p>}
+      <TruffleCollectionDescription productId={product.id} />
       <ProductSpecs product={product} />
       <div className="space-y-4">
         <a href={partnerUrl} className="store-control block bg-stone-900 px-6 py-4 text-center font-body text-ui uppercase tracking-wide text-white hover:bg-stone-700">

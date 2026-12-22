@@ -7,6 +7,10 @@ const plateIds = [
   "750a8396-00e5-4fb5-ab14-e17ee5739c3f",
 ];
 
+export function isTruffleCollectionPlate(id: string) {
+  return plateIds.includes(id);
+}
+
 export function otherTrufflePlateIds(currentId: string) {
-  return plateIds.includes(currentId) ? plateIds.filter(id => id !== currentId) : [];
+  return isTruffleCollectionPlate(currentId) ? plateIds.filter(id => id !== currentId) : [];
 }

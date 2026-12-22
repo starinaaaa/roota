@@ -1,5 +1,6 @@
 "use client";
 import { truffleBadge } from "@/lib/product-badge";
+import TruffleCollectionDescription from "./TruffleCollectionDescription";
 import ProductSpecs from "./ProductSpecs";
 import PreorderNotice from "./PreorderNotice";
 import { shopFeatures } from "@/lib/shop-features";
@@ -70,6 +71,7 @@ export default function ProductInfo({
       )}
 
       {/* Характеристики */}
+      <TruffleCollectionDescription productId={product.id} />
       <ProductSpecs product={product} />
 
       {/* CTA */}

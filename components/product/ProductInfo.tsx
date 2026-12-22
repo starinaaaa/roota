@@ -10,7 +10,7 @@ import { productTitle } from "@/lib/product-title";
 import { bindPrepositions } from "@/lib/typography";
 import { useId, useState } from "react";
 import StudioContactLink from "./StudioContactLink";
-import TruffleOrderDetails from "./TruffleOrderDetails";
+import TruffleOrderDetails, { PartnerBuyLink } from "./TruffleOrderDetails";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatPrice } from "@/lib/format-price";
 import type { Product } from "@/types";
@@ -55,10 +55,12 @@ export default function ProductInfo({
         <h1 className="font-display text-section leading-tight text-stone-900 [overflow-wrap:anywhere]">
           {bindPrepositions(productTitle(product.name, product.category))}
         </h1>
-        <p className="font-body text-copy text-stone-900">
+        <p className="font-body text-[20px] lg:text-[22px] font-normal text-stone-900">
           {bindPrepositions(formatPrice(product.price))}
         </p>
       </div>
+
+      {product.truffle_purchase_url && <div className="-mt-3 lg:hidden"><PartnerBuyLink partnerUrl={product.truffle_purchase_url} /></div>}
 
       {shopFeatures.wishlist && (
         <FavoriteButton productId={product.id} configuration={null} />

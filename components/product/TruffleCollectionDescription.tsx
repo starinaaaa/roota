@@ -4,7 +4,7 @@ export default function TruffleCollectionDescription({ productId }: { productId:
   if (!isTruffleCollectionPlate(productId)) return null;
 
   return (
-    <div className="space-y-3 font-body text-copy leading-relaxed text-stone-800">
+    <div className="space-y-2.5 font-body text-copy leading-[1.5] lg:space-y-3 lg:leading-relaxed text-stone-800">
       <p>Уникальная маленькая коллекция, посвящённая домашним животным и большой любви к ним.</p>
       <p>Все тарелки — это ручная работа, поэтому каждое изделие отличается, создавая особенный и неповторимый рисунок.</p>
       <p>

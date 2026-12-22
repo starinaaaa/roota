@@ -190,11 +190,11 @@ function ProductCardFeatured({
         </div>
 
         {/* Инфо */}
-        <div className="space-y-1.5">
+        <div className="flex flex-1 flex-col gap-1.5">
           <p className="font-display text-copy [overflow-wrap:anywhere] text-stone-800 group-hover:text-stone-600 transition-colors duration-300">
             {bindPrepositions(productTitle(product.name, product.category))}
           </p>
-          <p className="font-body text-ui text-stone-900">
+          <p className="mt-auto font-normal font-body text-ui text-stone-900">
             {product.configurator === "garden" ? "Поштучно от 250 ₽ · Свой набор" : bindPrepositions(formatPrice(product.price))}
           </p>
         </div>

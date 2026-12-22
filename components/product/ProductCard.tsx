@@ -73,14 +73,14 @@ export default function ProductCard({ product, index = 0 }: Props) {
         </div>
 
         {/* Информация */}
-        <div className="space-y-1.5">
+        <div className="flex flex-1 flex-col gap-1.5">
           <p className="min-h-[1rem] font-body text-caption tracking-[0.08em] uppercase text-stone-600 transition-colors duration-300 group-hover:text-stone-600">
             {bindPrepositions(product.category?.name ?? "")}
           </p>
-          <h3 className="font-display font-light text-price [overflow-wrap:anywhere] text-stone-800 group-hover:text-stone-900 transition-colors duration-200">
+          <h3 className="font-display font-light text-price leading-[1.25] [overflow-wrap:anywhere] text-stone-800 group-hover:text-stone-900 transition-colors duration-200">
             {bindPrepositions(productTitle(product.name, product.category))}
           </h3>
-          <p className="font-body text-copy text-stone-900">
+          <p className="mt-auto font-normal font-body text-copy text-stone-900">
             {product.configurator === "garden"
               ? "Поштучно от 250 ₽ · Наборы от 8 деталей"
               : bindPrepositions(formatPrice(product.price))}

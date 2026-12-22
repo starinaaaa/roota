@@ -151,6 +151,21 @@
   gap: 8px;
 }
 
+.partner-card-actions {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 138px), 1fr));
+}
+.partner-card-actions a {
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 1.2;
+  padding-inline: 3px;
+  white-space: nowrap;
+}
+.partner-card-actions a:first-child:hover {
+  background-color: #44403c;
+  color: white;
+}
+
 /* Immediate press feedback, independent of any existing motion transforms. */
 @layer base {
   button:not(:disabled),

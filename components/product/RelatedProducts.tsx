@@ -77,10 +77,10 @@ export default function RelatedProducts({ products, heading = "Другие ра
 
                   <div className="absolute inset-0 bg-stone-900/0 group-hover:bg-stone-900/6 transition-colors duration-500" />
                 </div>
-                <p className="font-display text-copy sm:text-price [overflow-wrap:anywhere] text-stone-800 mb-0.5">
+                <p className="font-display text-copy sm:text-price leading-[1.25] [overflow-wrap:anywhere] text-stone-800 mb-0.5">
                   {bindPrepositions(productTitle(p.name, p.category))}
                 </p>
-                <p className="font-body text-copy text-stone-900">
+                <p className="mt-auto pt-1 font-body text-copy font-normal text-stone-900">
                   {p.configurator === "garden" ? "Поштучно от 250 ₽ · Свой набор" : bindPrepositions(formatPrice(p.price))}
                 </p>
               </Link>

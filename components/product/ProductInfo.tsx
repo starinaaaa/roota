@@ -1,4 +1,5 @@
 "use client";
+import { isTruffleCollectionPlate } from "@/lib/truffle-collection";
 import TruffleCollectionDescription from "./TruffleCollectionDescription";
 import ProductSpecs from "./ProductSpecs";
 import PreorderNotice from "./PreorderNotice";
@@ -63,14 +64,15 @@ export default function ProductInfo({
         <FavoriteButton productId={product.id} configuration={null} />
       )}
       {/* Описание */}
-      {product.description && (
+      {isTruffleCollectionPlate(product.id) ? (
+        <TruffleCollectionDescription productId={product.id} />
+      ) : product.description && (
         <p className="font-body text-copy text-stone-800 leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">
           {bindPrepositions(product.description)}
         </p>
       )}
 
       {/* Характеристики */}
-      <TruffleCollectionDescription productId={product.id} />
       <ProductSpecs product={product} />
 
       {/* CTA */}

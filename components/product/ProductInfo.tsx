@@ -1,4 +1,5 @@
 "use client";
+import ProductSpecs from "./ProductSpecs";
 import PreorderNotice from "./PreorderNotice";
 import { shopFeatures } from "@/lib/shop-features";
 import FavoriteButton from "@/components/favorites/FavoriteButton";
@@ -228,55 +229,6 @@ export default function ProductInfo({
         и не мешают безопасному использованию. Трещины, сколы и другие
         недостатки не относятся к допустимым особенностям.
       </Accordion>
-    </div>
-  );
-}
-
-/* ── ProductSpecs ───────────────────────────────────────────────────────────── */
-function ProductSpecs({ product }: { product: Product }) {
-  const rows: { label: string; value: string }[] = [];
-
-  if (product.material != null && product.material !== "")
-    rows.push({ label: "Материал", value: product.material });
-  if (product.dimensions != null && product.dimensions !== "")
-    rows.push({ label: "Размер", value: product.dimensions });
-  if (product.capacity_ml != null)
-    rows.push({ label: "Объём", value: `${product.capacity_ml} мл` });
-  if (product.weight != null && product.weight !== "")
-    rows.push({ label: "Вес", value: product.weight });
-  if (product.dishwasher_safe != null)
-    rows.push({
-      label: "Посудомоечная машина",
-      value: product.dishwasher_safe ? "Можно" : "Нельзя",
-    });
-  if (product.microwave_safe != null)
-    rows.push({
-      label: "Микроволновая печь",
-      value: product.microwave_safe ? "Можно" : "Нельзя",
-    });
-
-  if (rows.length === 0) return null;
-
-  return (
-    <div>
-      <dl className="divide-y divide-stone-200">
-        {rows.map(({ label, value }) => (
-          <div
-            key={label}
-            className="grid grid-cols-1 min-[480px]:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-x-6 gap-y-2 py-4"
-          >
-            <dt className="font-body text-ui uppercase tracking-[0.08em] text-stone-600 [overflow-wrap:anywhere]">
-              {bindPrepositions(label)}
-            </dt>
-            <dd className="font-body text-ui text-stone-700 whitespace-pre-wrap [overflow-wrap:anywhere] min-[480px]:text-right">
-              {bindPrepositions(value)}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <p className="font-body text-caption text-stone-600 italic mt-4">
-        Каждое изделие немного отличается — это часть ручной работы
-      </p>
     </div>
   );
 }

@@ -21,6 +21,7 @@ interface FeaturedProductsProps {
     | "slug"
     | "price"
     | "primary_image_url"
+    | "truffle_purchase_url"
     | "in_stock"
     | "stock_qty"
     | "product_kind"
@@ -119,6 +120,7 @@ function ProductCardFeatured({
     | "slug"
     | "price"
     | "primary_image_url"
+    | "truffle_purchase_url"
     | "in_stock"
     | "stock_qty"
     | "product_kind"
@@ -201,6 +203,7 @@ function ProductCardFeatured({
       {/* Кнопки действий — вне Link, чтобы не было вложенных <a> */}
       <CardActions
         configurator={product.configurator}
+        partnerUrl={product.truffle_purchase_url}
         productId={product.id}
         productSlug={product.slug}
         productName={product.name}

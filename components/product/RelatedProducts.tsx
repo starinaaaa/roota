@@ -86,6 +86,7 @@ export default function RelatedProducts({ products }: Props) {
               {/* Кнопки действий — вне Link, чтобы не было вложенных <a> */}
               <CardActions
                 configurator={p.configurator}
+                partnerUrl={p.truffle_purchase_url}
                 productId={p.id}
                 productSlug={p.slug}
                 productName={p.name}

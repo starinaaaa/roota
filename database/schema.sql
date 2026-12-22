@@ -185,6 +185,7 @@ CREATE TABLE public.products (
   "sku" text,
   "name" text NOT NULL,
   "short_description" text,
+  "truffle_purchase_url" text CHECK (truffle_purchase_url IS NULL OR (truffle_purchase_url LIKE 'https://truffle-centre.ru/%' AND stock_qty = 0 AND NOT preorder_enabled)),
   "description" text,
   "price" integer NOT NULL,
   "in_stock" boolean DEFAULT true NOT NULL,

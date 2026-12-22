@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { getAdminProduct } from "@/lib/admin-data";
 import { requireAdmin } from "@/lib/auth";
 import { getCategories } from "@/lib/products";
+import Link from "next/link";
 import ProductEditor from "@/components/admin/ProductEditor";
 export default async function ProductPage({
   params,
@@ -15,10 +16,17 @@ export default async function ProductPage({
   if (id !== "new" && !product) notFound();
   const categories = await getCategories();
   return (
-    <ProductEditor
-      id={product?.id ?? randomUUID()}
-      product={product}
-      categories={categories}
-    />
+    <>
+      {product?.truffle_purchase_url && (
+        <Link className="mb-4 inline-block underline" href={`/admin/products/${id}/preview`}>
+          Предпросмотр карточки «Трюфеля»
+        </Link>
+      )}
+      <ProductEditor
+        id={product?.id ?? randomUUID()}
+        product={product}
+        categories={categories}
+      />
+    </>
   );
 }

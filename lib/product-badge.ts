@@ -1,7 +1,10 @@
 import type { Product } from "@/types";
+export const truffleBadge = "Совместно с центром помощи «Трюфель»";
+
 export function productBadge(
-  product: Pick<Product, "in_stock" | "stock_qty" | "product_kind" | "configurator">,
+  product: Pick<Product, "in_stock" | "stock_qty" | "product_kind" | "configurator" | "truffle_purchase_url">,
 ): string | null {
+  if (product.truffle_purchase_url) return truffleBadge;
   if (product.configurator === "garden") return "Предзаказ · примерно 3 недели";
   if (product.product_kind === "unique")
     return product.in_stock && product.stock_qty > 0

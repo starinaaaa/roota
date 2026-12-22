@@ -29,6 +29,7 @@ type ProductRow = {
   category_id: string | null;
   slug: string;
   sku: string | null;
+  truffle_purchase_url: string | null;
   name: string;
   description: string | null;
   price: number;
@@ -61,6 +62,7 @@ const PRODUCT_SELECT = `
   category_id,
   slug,
   sku,
+  truffle_purchase_url,
   name,
   description,
   price,
@@ -115,6 +117,7 @@ function mapProduct(row: ProductRow): Product {
     name: row.name,
     slug: row.slug,
     sku: row.sku,
+    truffle_purchase_url: row.truffle_purchase_url,
     description: row.description ?? "",
     price: row.price,
     primary_image_url: images[0] ?? null,

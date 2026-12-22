@@ -14,6 +14,7 @@ export type Product = {
   name: string;
   slug: string;
   sku: string | null;
+  truffle_purchase_url?: string | null;
   description: string | null;
   price: number;
   primary_image_url: string | null;

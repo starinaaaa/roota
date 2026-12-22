@@ -7,6 +7,7 @@ import { useCart } from "@/hooks/useCart";
 import StockLimitModal from "./StockLimitModal";
 
 type Props = {
+  partnerUrl?: string | null;
   productId: string;
   productSlug: string;
   productName: string;
@@ -18,6 +19,7 @@ type Props = {
 };
 
 export default function CardActions({
+  partnerUrl,
   productId,
   productSlug,
   productName,
@@ -61,6 +63,12 @@ export default function CardActions({
   // Shared base for both buttons so heights are always identical
   const btnBase =
     "store-control min-w-0 min-h-[44px] box-border flex items-center justify-center font-body text-ui leading-snug tracking-[0.08em] uppercase px-3 py-2 text-center transition-colors duration-200";
+
+  if (partnerUrl) return (
+    <a href={partnerUrl} className={`${btnBase} mt-3 bg-stone-900 text-white hover:bg-stone-700`}>
+      Купить у партнёра
+    </a>
+  );
 
   if (configurator === "garden") return <Link href={`/product/${productSlug}#garden-builder`} className={`${btnBase} mt-3 bg-stone-900 text-white hover:bg-stone-700`}>Собрать свой сад</Link>;
 

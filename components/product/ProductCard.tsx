@@ -94,6 +94,7 @@ export default function ProductCard({ product, index = 0 }: Props) {
       )}
       <CardActions
         configurator={product.configurator}
+        partnerUrl={product.truffle_purchase_url}
         productId={product.id}
         productSlug={product.slug}
         productName={product.name}

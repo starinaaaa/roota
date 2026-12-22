@@ -166,6 +166,7 @@
       "delivered_at"
     ],
     "products": [
+      "truffle_purchase_url",
       "id",
       "category_id",
       "slug",

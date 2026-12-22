@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getProductBySlug, getRelatedProducts } from "@/lib/products";
 import { getCart } from "@/lib/actions/cart";
+import TruffleProductInfo from "@/components/product/TruffleProductInfo";
 import ProductImages from "@/components/product/ProductImages";
 import ProductClientWrapper from "@/components/product/ProductClientWrapper";
 import RelatedProducts from "@/components/product/RelatedProducts";
@@ -84,10 +85,10 @@ export default async function ProductPage({ params, searchParams }: Props) {
             sku: product.sku || product.id,
             offers: {
               "@type": "Offer",
-              url: siteUrl("/product/" + product.slug),
+              url: product.truffle_purchase_url ?? siteUrl("/product/" + product.slug),
               priceCurrency: "RUB",
               price: product.configurator === "garden" ? 250 : product.price,
-              availability:
+              availability: product.truffle_purchase_url ? undefined :
                 product.in_stock && product.stock_qty > 0
                   ? "https://schema.org/InStock"
                   : product.preorder_enabled
@@ -139,6 +140,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
                 product={product}
                 telegram={site!.telegram}
               />
+            ) : product.truffle_purchase_url ? (
+              <TruffleProductInfo product={product} partnerUrl={product.truffle_purchase_url} />
             ) : (
               <ProductClientWrapper product={product} inCart={inCart} />
             )}

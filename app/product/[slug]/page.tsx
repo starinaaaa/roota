@@ -7,10 +7,8 @@ import { getProductRedirect, siteUrl } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { otherTrufflePlateIds } from "@/lib/truffle-collection";
-import TruffleCollection from "@/components/product/TruffleCollection";
 import { getProducts, getProductBySlug, getRelatedProducts } from "@/lib/products";
 import { getCart } from "@/lib/actions/cart";
-import TruffleProductInfo from "@/components/product/TruffleProductInfo";
 import ProductImages from "@/components/product/ProductImages";
 import ProductClientWrapper from "@/components/product/ProductClientWrapper";
 import RelatedProducts from "@/components/product/RelatedProducts";
@@ -142,8 +140,6 @@ export default async function ProductPage({ params, searchParams }: Props) {
                 product={product}
                 telegram={site!.telegram}
               />
-            ) : product.truffle_purchase_url ? (
-              <TruffleProductInfo product={product} partnerUrl={product.truffle_purchase_url} />
             ) : (
               <ProductClientWrapper product={product} inCart={inCart} />
             )}
@@ -174,9 +170,9 @@ async function ProductRecommendations({
     const catalogue = await getProducts();
     const plates = siblingIds.flatMap(id => {
       const plate = catalogue.find(p => p.id === id);
-      return plate ? [{ id, name: plate.name, price: plate.price, href: `/product/${plate.slug}`, image: plate.primary_image_url }] : [];
+      return plate ? [plate] : [];
     });
-    return <div className="px-6 md:px-12 lg:px-16"><TruffleCollection plates={plates} /></div>;
+    return <RelatedProducts products={plates} heading="Другие тарелки коллекции" />;
   }
   const products = await getRelatedProducts(categoryId, slug);
   return <RelatedProducts products={products} />;

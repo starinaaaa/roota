@@ -12,9 +12,10 @@ import type { Product } from "@/types";
 
 type Props = {
   products: Product[];
+  heading?: string;
 };
 
-export default function RelatedProducts({ products }: Props) {
+export default function RelatedProducts({ products, heading = "Другие работы" }: Props) {
   if (products.length === 0) return null;
 
   return (
@@ -24,7 +25,7 @@ export default function RelatedProducts({ products }: Props) {
 
         <div className="flex items-baseline justify-between mb-10 md:mb-14">
           <h2 id="related-products-title" className="scroll-mt-24 font-display text-section text-stone-900">
-            Другие работы
+            {heading}
           </h2>
           <Link
             href="/catalog"

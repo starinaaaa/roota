@@ -65,9 +65,10 @@ export default function CardActions({
     "store-control min-w-0 min-h-[44px] box-border flex items-center justify-center font-body text-ui leading-snug tracking-[0.08em] uppercase px-3 py-2 text-center transition-colors duration-200";
 
   if (partnerUrl) return (
-    <a href={partnerUrl} className={`${btnBase} mt-3 bg-stone-900 text-white hover:bg-stone-700`}>
-      Купить у партнёра
-    </a>
+    <div className="product-card-actions mt-3">
+      <a href={partnerUrl} className={`${btnBase} bg-stone-900 text-stone-50 hover:bg-stone-700`}>Купить у партнёра</a>
+      <Link href={`/product/${productSlug}`} className={`${btnBase} border border-stone-300 text-stone-900 hover:border-stone-900`}>Подробнее</Link>
+    </div>
   );
 
   if (configurator === "garden") return <Link href={`/product/${productSlug}#garden-builder`} className={`${btnBase} mt-3 bg-stone-900 text-white hover:bg-stone-700`}>Собрать свой сад</Link>;

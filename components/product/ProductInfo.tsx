@@ -1,4 +1,5 @@
 "use client";
+import { truffleBadge } from "@/lib/product-badge";
 import ProductSpecs from "./ProductSpecs";
 import PreorderNotice from "./PreorderNotice";
 import { shopFeatures } from "@/lib/shop-features";
@@ -49,6 +50,7 @@ export default function ProductInfo({
             {bindPrepositions(product.category.name)}
           </p>
         )}
+        {product.truffle_purchase_url && <span className="inline-block bg-stone-100 px-2.5 py-1.5 font-body text-caption uppercase tracking-[0.08em] text-stone-600">{bindPrepositions(truffleBadge)}</span>}
         <h1 className="font-display text-section leading-tight text-stone-900 [overflow-wrap:anywhere]">
           {bindPrepositions(productTitle(product.name, product.category))}
         </h1>
@@ -88,7 +90,11 @@ export default function ProductInfo({
             </p>
           )}
 
-        {product.in_stock && product.stock_qty > 0 ? (
+        {product.truffle_purchase_url ? (
+          <a href={product.truffle_purchase_url} className="store-control w-full bg-stone-900 px-8 py-4 text-center font-body text-ui uppercase tracking-[0.08em] text-stone-50 transition-colors hover:bg-stone-700">
+            Купить у партнёра
+          </a>
+        ) : product.in_stock && product.stock_qty > 0 ? (
           <>
             <AnimatePresence mode="wait">
               {cartQty > 0 ? (
@@ -201,7 +207,12 @@ export default function ProductInfo({
         )}
       </div>
 
-      <PurchaseHelp />
+      {product.truffle_purchase_url ? (
+        <p className="font-body text-caption leading-relaxed text-stone-600">
+          {bindPrepositions("Заказ и оплату оформляет наш партнёр — центр помощи «Трюфель». Условия доставки, оплаты и возврата можно посмотреть ")}
+          <a href={product.truffle_purchase_url} className="underline underline-offset-4 hover:text-stone-900">на сайте партнёра</a>.
+        </p>
+      ) : <PurchaseHelp />}
 
       {/* Разделитель */}
       <div className="divider" />

@@ -75,19 +75,21 @@ export default function CategoryFilter({ activeSlug, categories }: Props) {
         <select
           aria-label="Сортировка"
           value={
+            searchParams.get("sort") === "newest" ||
             searchParams.get("sort") === "price_asc" ||
             searchParams.get("sort") === "price_desc"
               ? searchParams.get("sort")!
-              : "newest"
+              : "default"
           }
           onChange={(event) => {
             const params = new URLSearchParams();
             if (activeSlug !== "all") params.set("category", activeSlug);
-            params.set("sort", event.target.value);
+            if (event.target.value !== "default") params.set("sort", event.target.value);
             router.push(`/catalog?${params}`, { scroll: false });
           }}
           className="max-w-full cursor-pointer bg-transparent py-1 pr-2 focus-visible:outline-stone-500"
         >
+          <option value="default">По умолчанию</option>
           <option value="newest">Сначала новые</option>
           <option value="price_asc">Сначала дешевле</option>
           <option value="price_desc">Сначала дороже</option>

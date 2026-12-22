@@ -172,7 +172,7 @@ async function ProductRecommendations({
       const plate = catalogue.find(p => p.id === id);
       return plate ? [plate] : [];
     });
-    return <RelatedProducts products={plates} heading="Другие тарелки коллекции" />;
+    return <RelatedProducts products={plates} heading="Другие тарелки коллекции" showBadges={false} />;
   }
   const products = await getRelatedProducts(categoryId, slug);
   return <RelatedProducts products={products} />;

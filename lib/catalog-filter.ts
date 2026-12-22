@@ -29,11 +29,13 @@ export function filterCatalog(products: Product[], params: CatalogParams) {
         (min === undefined || p.price >= min) &&
         (max === undefined || p.price <= max),
     )
-    .sort((a, b) =>
-      params.sort === "price_asc"
-        ? a.price - b.price
-        : params.sort === "price_desc"
-          ? b.price - a.price
-          : Date.parse(b.created_at) - Date.parse(a.created_at),
-    );
+    .sort((a, b) => {
+      if (params.sort === "price_asc") return a.price - b.price;
+      if (params.sort === "price_desc") return b.price - a.price;
+      if (params.sort !== "newest") {
+        const partnerOrder = Number(Boolean(a.truffle_purchase_url)) - Number(Boolean(b.truffle_purchase_url));
+        if (partnerOrder) return partnerOrder;
+      }
+      return Date.parse(b.created_at) - Date.parse(a.created_at);
+    });
 }

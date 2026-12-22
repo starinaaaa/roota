@@ -13,9 +13,10 @@ import type { Product } from "@/types";
 type Props = {
   products: Product[];
   heading?: string;
+  showBadges?: boolean;
 };
 
-export default function RelatedProducts({ products, heading = "Другие работы" }: Props) {
+export default function RelatedProducts({ products, heading = "Другие работы", showBadges = true }: Props) {
   if (products.length === 0) return null;
 
   return (
@@ -66,7 +67,7 @@ export default function RelatedProducts({ products, heading = "Другие ра
                   )}
 
                   {/* Статус: нет в наличии / мало на складе */}
-                  {productBadge(p) && (
+                  {showBadges && productBadge(p) && (
                     <div className="absolute top-4 left-4">
                       <span className="font-body text-caption tracking-[0.08em] uppercase inline-block bg-stone-50/90 text-stone-600 px-2.5 py-1.5">
                         {bindPrepositions(productBadge(p)!)}

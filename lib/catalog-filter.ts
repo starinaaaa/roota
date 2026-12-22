@@ -1,4 +1,12 @@
 import type { Product } from "@/types";
+const truffleCatalogOrder = [
+  "truffle-u-okna",
+  "truffle-na-divane",
+  "truffle-sanki",
+  "truffle-pod-pledom",
+  "truffle-podarki",
+];
+
 export type CatalogParams = {
   category?: string;
   stock?: string;
@@ -35,6 +43,14 @@ export function filterCatalog(products: Product[], params: CatalogParams) {
       if (params.sort !== "newest") {
         const partnerOrder = Number(Boolean(a.truffle_purchase_url)) - Number(Boolean(b.truffle_purchase_url));
         if (partnerOrder) return partnerOrder;
+        if (a.truffle_purchase_url && b.truffle_purchase_url) {
+          const rank = (slug: string) => {
+            const position = truffleCatalogOrder.indexOf(slug);
+            return position < 0 ? truffleCatalogOrder.length : position;
+          };
+          const collectionOrder = rank(a.slug) - rank(b.slug);
+          if (collectionOrder) return collectionOrder;
+        }
       }
       return Date.parse(b.created_at) - Date.parse(a.created_at);
     });

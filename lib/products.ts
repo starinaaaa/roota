@@ -1,3 +1,4 @@
+import { orderTrufflePlates } from "./truffle-collection";
 import { reviewHidden } from "./review-hidden";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
@@ -181,7 +182,8 @@ export async function getProductsByIds(ids: string[]): Promise<Product[]> {
   return (data ?? []).filter(row => !reviewHidden.products.includes(row.id)).map(row=>mapProduct(row as unknown as ProductRow));
 }
 export async function getRelatedProducts(categoryId: string, excludeSlug: string, limit=4) {
-  return (await getProducts()).filter(p=>p.slug!==excludeSlug).sort((a,b)=>Number(b.category_id===categoryId)-Number(a.category_id===categoryId)).slice(0,limit);
+  const candidates = (await getProducts()).filter(p=>p.slug!==excludeSlug).sort((a,b)=>Number(b.category_id===categoryId)-Number(a.category_id===categoryId));
+  return orderTrufflePlates(candidates).slice(0,limit);
 }
 export async function getProductsByCategory(slug?: string) {
   const products=await getProducts();

@@ -1,5 +1,4 @@
 "use client";
-import { truffleBadge } from "@/lib/product-badge";
 import TruffleCollectionDescription from "./TruffleCollectionDescription";
 import ProductSpecs from "./ProductSpecs";
 import PreorderNotice from "./PreorderNotice";
@@ -52,7 +51,6 @@ export default function ProductInfo({
             {bindPrepositions(product.category.name)}
           </p>
         )}
-        {product.truffle_purchase_url && <span className="inline-block bg-stone-100 px-2.5 py-1.5 font-body text-caption uppercase tracking-[0.08em] text-stone-600">{bindPrepositions(truffleBadge)}</span>}
         <h1 className="font-display text-section leading-tight text-stone-900 [overflow-wrap:anywhere]">
           {bindPrepositions(productTitle(product.name, product.category))}
         </h1>

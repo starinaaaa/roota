@@ -6,7 +6,9 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { getProductRedirect, siteUrl } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getProductBySlug, getRelatedProducts } from "@/lib/products";
+import { otherTrufflePlateIds } from "@/lib/truffle-collection";
+import TruffleCollection from "@/components/product/TruffleCollection";
+import { getProducts, getProductBySlug, getRelatedProducts } from "@/lib/products";
 import { getCart } from "@/lib/actions/cart";
 import TruffleProductInfo from "@/components/product/TruffleProductInfo";
 import ProductImages from "@/components/product/ProductImages";
@@ -151,7 +153,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
 
       {/* Похожие работы */}
       <Suspense fallback={null}>
-        <ProductRecommendations categoryId={product.category_id} slug={slug} />
+        <ProductRecommendations productId={product.id} categoryId={product.category_id} slug={slug} />
       </Suspense>
     </div>
   );
@@ -159,12 +161,23 @@ export default async function ProductPage({ params, searchParams }: Props) {
 
 // Recommendations must not delay the main photograph and purchase controls.
 async function ProductRecommendations({
+  productId,
   categoryId,
   slug,
 }: {
+  productId: string;
   categoryId: string;
   slug: string;
 }) {
+  const siblingIds = otherTrufflePlateIds(productId);
+  if (siblingIds.length) {
+    const catalogue = await getProducts();
+    const plates = siblingIds.flatMap(id => {
+      const plate = catalogue.find(p => p.id === id);
+      return plate ? [{ id, name: plate.name, price: plate.price, href: `/product/${plate.slug}`, image: plate.primary_image_url }] : [];
+    });
+    return <div className="px-6 md:px-12 lg:px-16"><TruffleCollection plates={plates} /></div>;
+  }
   const products = await getRelatedProducts(categoryId, slug);
   return <RelatedProducts products={products} />;
 }

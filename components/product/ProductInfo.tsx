@@ -9,7 +9,8 @@ import { productTitle } from "@/lib/product-title";
 
 import { bindPrepositions } from "@/lib/typography";
 import { useId, useState } from "react";
-import Link from "next/link";
+import StudioContactLink from "./StudioContactLink";
+import TruffleOrderDetails from "./TruffleOrderDetails";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatPrice } from "@/lib/format-price";
 import type { Product } from "@/types";
@@ -93,9 +94,7 @@ export default function ProductInfo({
           )}
 
         {product.truffle_purchase_url ? (
-          <a href={product.truffle_purchase_url} className="store-control w-full bg-stone-900 px-8 py-4 text-center font-body text-ui uppercase tracking-[0.08em] text-stone-50 transition-colors hover:bg-stone-700">
-            Купить у партнёра
-          </a>
+          <TruffleOrderDetails partnerUrl={product.truffle_purchase_url} />
         ) : product.in_stock && product.stock_qty > 0 ? (
           <>
             <AnimatePresence mode="wait">
@@ -166,18 +165,7 @@ export default function ProductInfo({
               </p>
             )}
 
-            <Link
-              href="/contacts"
-              className="store-control text-center
-              w-full border border-stone-300 text-stone-700
-              font-body text-ui tracking-[0.08em] uppercase
-              py-4 px-8
-              hover:bg-stone-900 hover:text-stone-50 hover:border-stone-900
-              transition-all duration-300
-            "
-            >
-              Связаться со студией
-            </Link>
+            <StudioContactLink />
           </>
         ) : (
           <>
@@ -209,12 +197,7 @@ export default function ProductInfo({
         )}
       </div>
 
-      {product.truffle_purchase_url ? (
-        <p className="font-body text-caption leading-relaxed text-stone-600">
-          {bindPrepositions("Заказ и оплату оформляет наш партнёр — центр помощи «Трюфель». Условия доставки, оплаты и возврата можно посмотреть ")}
-          <a href={product.truffle_purchase_url} className="underline underline-offset-4 hover:text-stone-900">на сайте партнёра</a>.
-        </p>
-      ) : <PurchaseHelp />}
+      {!product.truffle_purchase_url && <PurchaseHelp />}
 
       {/* Разделитель */}
       <div className="divider" />

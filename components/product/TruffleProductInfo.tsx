@@ -3,6 +3,7 @@ import { truffleBadge } from "@/lib/product-badge";
 import { bindPrepositions } from "@/lib/typography";
 import type { Product } from "@/types";
 import TruffleCollectionDescription from "./TruffleCollectionDescription";
+import TruffleOrderDetails from "./TruffleOrderDetails";
 import ProductSpecs from "./ProductSpecs";
 
 export default function TruffleProductInfo({ product, partnerUrl }: { product: Product; partnerUrl: string }) {
@@ -18,15 +19,7 @@ export default function TruffleProductInfo({ product, partnerUrl }: { product: P
       {product.description && <p className="font-body text-copy leading-relaxed whitespace-pre-wrap">{bindPrepositions(product.description)}</p>}
       <TruffleCollectionDescription productId={product.id} />
       <ProductSpecs product={product} />
-      <div className="space-y-4">
-        <a href={partnerUrl} className="store-control block bg-stone-900 px-6 py-4 text-center font-body text-ui uppercase tracking-wide text-white hover:bg-stone-700">
-          Купить у партнёра
-        </a>
-        <p className="font-body text-ui leading-relaxed text-stone-600">
-          {bindPrepositions("Заказ и оплату оформляет наш партнёр — центр помощи «Трюфель». Условия доставки, оплаты и возврата можно посмотреть ")}
-          <a href={partnerUrl} className="underline underline-offset-2">на сайте партнёра</a>.
-        </p>
-      </div>
+      <div className="flex flex-col gap-3 pt-2"><TruffleOrderDetails partnerUrl={partnerUrl} /></div>
     </section>
   );
 }

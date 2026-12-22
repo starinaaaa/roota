@@ -28,7 +28,7 @@ export default async function CatalogPage({ searchParams }: Props) {
     getFilterCategories(),
   ]);
 
-  const filtered = filterCatalog(products, { sort: params.sort });
+  const filtered = filterCatalog(products, { category: activeSlug, sort: params.sort });
 
   const countLabel = (() => {
     const n = filtered.length;

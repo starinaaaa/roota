@@ -1,10 +1,19 @@
 import type { Product } from "@/types";
-const truffleCatalogOrder = [
+const platesOrder = [
   "truffle-u-okna",
   "truffle-na-divane",
   "truffle-sanki",
   "truffle-pod-pledom",
   "truffle-podarki",
+];
+
+// The garden shifts the start of the collection by one card in the full grid.
+const allWorksOrder = [
+  "truffle-u-okna",
+  "truffle-sanki",
+  "truffle-pod-pledom",
+  "truffle-podarki",
+  "truffle-na-divane",
 ];
 
 export type CatalogParams = {
@@ -16,6 +25,7 @@ export type CatalogParams = {
   max?: string;
 };
 export function filterCatalog(products: Product[], params: CatalogParams) {
+  const truffleCatalogOrder = params.category === "plates" ? platesOrder : allWorksOrder;
   const q = (params.q ?? "").trim().slice(0, 150).toLocaleLowerCase("ru");
   const budget = (value?: string) =>
     value?.trim() && Number.isFinite(Number(value)) && Number(value) >= 0

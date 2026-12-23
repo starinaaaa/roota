@@ -19,6 +19,7 @@ import {
   orderNumberForPayment,
 } from "@/lib/payments/robokassa";
 const messages: Record<string, string> = {
+  PROMO_NO_SAVINGS: "Для этих изделий цена распродажи уже выгоднее или равна цене по промокоду. Код сохранён.",
   PROMO_INVALID: "Промокод не найден или не подходит для указанного телефона.",
   PROMO_EXPIRED: "Срок действия промокода истёк или он был отменён.",
   PROMO_USED: "Этот промокод уже использован.",

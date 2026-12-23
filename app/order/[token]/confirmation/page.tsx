@@ -168,7 +168,7 @@ export default async function ConfirmationPage({
             ))}
           </tbody>
           <tfoot>
-            {Number(order.discount_amount)>0 && <tr className="text-[#526444]"><th scope="row" className="py-5 font-normal">Скидка на изделия · 10%</th><td className="text-right">−{formatPrice(Number(order.discount_amount))}</td></tr>}
+            {Number(order.discount_amount)>0 && <tr className="text-[#526444]"><th scope="row" className="py-5 font-normal">Экономия по промокоду от цены в корзине</th><td className="text-right">−{formatPrice(Number(order.discount_amount))}</td></tr>}
             <tr className="border-t border-stone-200">
               <th scope="row" className="py-5 font-normal">
                 Доставка

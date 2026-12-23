@@ -306,7 +306,7 @@ export default async function CustomerOrderPage({
                 )}
               </span>
             </div>
-            {Number(order.discount_amount)>0 && <div className="flex justify-between gap-6 text-copy text-[#526444]"><span>Скидка на изделия · 10%</span><span>−{formatPrice(Number(order.discount_amount))}</span></div>}
+            {Number(order.discount_amount)>0 && <div className="flex justify-between gap-6 text-copy text-[#526444]"><span>Экономия по промокоду от цены в корзине</span><span>−{formatPrice(Number(order.discount_amount))}</span></div>}
             <div className="flex justify-between gap-6 text-copy text-stone-600">
               <span>Доставка</span>
               <span className="text-right tabular-nums">

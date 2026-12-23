@@ -117,6 +117,7 @@ test("review rewards: issuance, phone binding, real checkout totals, fiscal item
     await db.exec(
       await readFile("database/migrations/20261029_review_rewards.sql", "utf8"),
     );
+    await db.exec(await readFile("database/migrations/20261223_review_sale_prices.sql", "utf8"));
     const category = randomUUID(),
       product = randomUUID(),
       garden = randomUUID();
@@ -203,6 +204,23 @@ test("review rewards: issuance, phone binding, real checkout totals, fiscal item
           ],
         )
       ).rows[0].r;
+    await t.test("sale plates use the better price per line, without spending an unused reward", async () => {
+      const plate = randomUUID();
+      await db.query("insert into products(id,category_id,slug,name,description,price,stock_qty,publication_status) values($1,$2,'nevidimka','Невидимка','Тарелка',5000,10,'published')", [plate, category]);
+      const session = randomUUID();
+      await db.query("select mutate_cart($1,$2,2,'add','stock')", [session, plate]);
+      const reward = await source();
+      await assert.rejects(checkout(session, reward.code, 9000), /PROMO_NO_SAVINGS/);
+      assert.equal((await db.query<{reserved_order_id: string | null}>("select reserved_order_id from review_rewards where code=$1", [reward.code])).rows[0].reserved_order_id, null);
+      await db.query("select mutate_cart($1,$2,1,'add','stock')", [session, product]);
+      const mixed = await checkout(session, reward.code, 10090.9, "test");
+      assert.deepEqual(mixed.items.map(item => Number(item.sum)).sort((a,b)=>a-b), [90.9,10000]);
+      await db.query("update review_rewards set percent=20 where code=$1", [reward.code]);
+      await assert.rejects(checkout(session, reward.code, 8080.8), /PRICE_CHANGED/);
+      const paid = await checkout(session, reward.code, 9680.8);
+      assert.deepEqual(paid.items.map(item => Number(item.sum)).sort((a,b)=>a-b), [80.8,9600]);
+      assert.equal(Number(paid.amount), 9680.8);
+    });
     await t.test(
       "negative private website review earns exactly one reward, independently of publication and photo",
       async () => {

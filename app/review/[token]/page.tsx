@@ -11,6 +11,7 @@ import {
   reviewCopy,
   reviewPageArtwork,
   REVIEW_REWARD_TERMS,
+  REVIEW_PRICE_TERMS,
   reviewTelegramUrl,
   rewardExpiry,
 } from "@/lib/review-copy";
@@ -52,13 +53,14 @@ export default async function ReviewPage({
     getSiteContent(),
     getPool().query<{
       code: string;
+      percent: number;
       expires_at: Date;
       redeemed_at: Date | null;
       reserved_order_id: string | null;
       revoked_at: Date | null;
       expired: boolean;
     }>(
-      "select code,expires_at,redeemed_at,reserved_order_id,revoked_at,expires_at<=now() as expired from review_rewards where source_order_id=$1",
+      "select code,percent,expires_at,redeemed_at,reserved_order_id,revoked_at,expires_at<=now() as expired from review_rewards where source_order_id=$1",
       [id],
     ),
   ]);
@@ -96,14 +98,14 @@ export default async function ReviewPage({
               </p>
             ) : (
               <div className="space-y-3 border-y border-stone-200 py-5">
-                <p>Ваш персональный промокод на скидку 10%</p>
+                <p>Ваш персональный промокод на скидку {reward.percent}%</p>
                 <p className="inline-block bg-stone-100 px-4 py-2 font-mono text-xl break-all select-all">
                   {reward.code}
                 </p>
                 <p>
                   Действует до {rewardExpiry(reward.expires_at)} на изделия в
                   следующем заказе. Укажите тот же телефон, что в этом заказе.
-                  Доставка оплачивается полностью.
+                  Доставка оплачивается полностью. {REVIEW_PRICE_TERMS}
                 </p>
                 <p className="text-caption">
                   Одно применение, без суммирования с другими промокодами. Код

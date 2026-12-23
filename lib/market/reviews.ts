@@ -16,7 +16,7 @@ export async function marketReviewState(db: MarketDb, token: string) {
     rows: [sale],
   } = await db.query(
     `select s.id,s.inv_id,s.items,r.id review_id,r.publication_consent,
-  reward.code,reward.expires_at,reward.redeemed_at,reward.revoked_at,reward.reserved_order_id
+  reward.code,reward.percent,reward.expires_at,reward.redeemed_at,reward.revoked_at,reward.reserved_order_id
   from public.market_sales s left join public.customer_reviews r on r.market_sale_id=s.id
   left join public.review_rewards reward on reward.source_market_sale_id=s.id
   where s.review_token=$1 and s.mode='live' and s.status='paid'`,
@@ -31,6 +31,7 @@ export async function marketReviewState(db: MarketDb, token: string) {
     reward: sale.code
       ? {
           code: sale.code,
+          percent: sale.percent,
           expiresAt: new Date(sale.expires_at).toISOString(),
           available:
             !sale.redeemed_at &&

@@ -12,11 +12,11 @@ import {
   gardenSummary,
 } from "@/lib/garden";
 import { productionEstimate } from "@/lib/preorder-copy";
-import { formatPrice } from "@/lib/format-price";
+import { SaleAmount } from "@/components/product/ProductPrice";
 import type { CartItem } from "@/types";
 import GardenBuilder from "./GardenBuilder";
 
-export default function GardenCartItem({ item }: { item: CartItem }) {
+export default function GardenCartItem({ item, discount = 0 }: { item: CartItem; discount?: number }) {
   const [editing, setEditing] = useState(false);
   const [pending, start] = useTransition();
   const { saveGardenItem } = useCart();
@@ -50,7 +50,7 @@ export default function GardenCartItem({ item }: { item: CartItem }) {
             {gardenCountLabel(gardenCount(c))} · {gardenSummary(c)}
           </p>
           <p className="font-body text-copy tabular-nums">
-            {formatPrice(item.product.price)}
+            <SaleAmount amount={item.product.price * item.quantity - discount} savings={discount} />
             {price.saving > 0 && (
               <span className="ml-2 text-xs text-[#526444]">
                 −{price.discount}%

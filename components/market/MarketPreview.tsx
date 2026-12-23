@@ -84,6 +84,7 @@ export default function MarketPreview({
             saved: screen === "review-saved",
             publicationConsent: false,
             reward: {
+              percent: 10,
               code: "DEMO-ROOTA",
               expiresAt: "2026-12-08T20:59:59Z",
               available: true,

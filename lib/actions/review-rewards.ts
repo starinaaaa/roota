@@ -27,12 +27,15 @@ export async function checkReviewPromo(code: string, customerPhone: string) {
   const { rows } = await getPool().query<{
     code: string;
     discount: string;
+    percent: number;
+    lines: Record<string, number>;
     expires_at: Date;
   }>(
     `
-    select r.code,round(sum(public.cart_item_price(p,ci.configuration)*ci.quantity)*r.percent/100,2) as discount,r.expires_at
+    select r.code,r.percent,sum(d.extra) as discount,jsonb_object_agg(ci.id,d.extra) as lines,r.expires_at
     from public.review_rewards r cross join public.carts c
     join public.cart_items ci on ci.cart_id=c.id join public.products p on p.id=ci.product_id
+    cross join lateral (select public.review_line_discount(p.slug,public.cart_item_price(p,ci.configuration),ci.quantity,r.percent) as extra) d
     where r.code=$1 and r.phone=$2 and r.revoked_at is null and r.expires_at>now()
       and r.redeemed_at is null and r.reserved_order_id is null and c.session_id=$3
     group by r.id having sum(public.cart_item_price(p,ci.configuration)*ci.quantity)>0`,
@@ -46,6 +49,8 @@ export async function checkReviewPromo(code: string, customerPhone: string) {
   return {
     code: rows[0].code,
     discount: Number(rows[0].discount),
+    percent: rows[0].percent,
+    lines: rows[0].lines,
     expiresAt: rows[0].expires_at.toISOString(),
   };
 }

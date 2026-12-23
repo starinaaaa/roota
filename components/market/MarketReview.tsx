@@ -3,7 +3,7 @@ import { useState } from "react";
 import { MarketBrand, useMarketPoll } from "./shared";
 import ReviewPhotos from "./ReviewPhotos";
 import ReviewIntro from "@/components/review/ReviewIntro";
-import { reviewPageArtwork } from "@/lib/review-copy";
+import { REVIEW_PRICE_TERMS, reviewPageArtwork } from "@/lib/review-copy";
 import {
   MARKET_REVIEW_INTRO,
   MARKET_REVIEW_TERMS,
@@ -14,7 +14,7 @@ export type MarketReviewState = {
   items: { name: string; quantity: number }[];
   saved: boolean;
   publicationConsent: boolean;
-  reward: { code: string; expiresAt: string; available: boolean } | null;
+  reward: { code: string; percent: number; expiresAt: string; available: boolean } | null;
 };
 export default function MarketReview({
   token,
@@ -61,7 +61,7 @@ export default function MarketReview({
             </p>
             {data.reward?.available ? (
               <>
-                <h2 className="text-copy!">Ваш промокод на 10%</h2>
+                <h2 className="text-copy!">Ваш промокод на {data.reward.percent}%</h2>
                 <p className="market-promo-code inline-block bg-stone-100 px-4 py-2 font-mono">
                   {data.reward.code}
                 </p>
@@ -72,7 +72,7 @@ export default function MarketReview({
                   })}
                   . При оформлении укажите телефон из формы отзыва. Скидка на
                   изделия, одно применение, доставка оплачивается полностью. Код
-                  не суммируется с другими промокодами.
+                  не суммируется с другими промокодами. {REVIEW_PRICE_TERMS}
                 </p>
                 <a className="market-primary" href="/catalog">
                   Выбрать керамику ↗

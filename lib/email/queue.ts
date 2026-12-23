@@ -22,7 +22,7 @@ import { siteUrl } from "@/lib/seo";
 import { sendEmail } from "./server";
 import { renderEmail, marketingKinds, type EmailOrderItem } from "./templates";
 import { ozonTrackingHint } from "@/lib/delivery/tracking";
-import { reviewArtwork, reviewInvitation, rewardExpiry, type ReviewArtwork } from "@/lib/review-copy";
+import { REVIEW_PRICE_TERMS, reviewArtwork, reviewInvitation, rewardExpiry, type ReviewArtwork } from "@/lib/review-copy";
 export async function processEmailQueue() {
   if (
     process.env.CUSTOMER_EMAILS_ENABLED !== "true" ||
@@ -272,13 +272,15 @@ export async function processEmailQueue() {
           label = "Оставить отзыв";
         }
         if (m.kind === "order_review_reward") {
-          const reward = (await getPool().query<{code: string; expires_at: Date; redeemed_at: Date | null; revoked_at: Date | null}>(
-            "select code,expires_at,redeemed_at,revoked_at from public.review_rewards where source_order_id=$1 and id=$2", [m.order_id, m.payload.reward_id],
+          const reward = (await getPool().query<{code: string; percent: number; expires_at: Date; redeemed_at: Date | null; revoked_at: Date | null}>(
+            "select code,percent,expires_at,redeemed_at,revoked_at from public.review_rewards where source_order_id=$1 and id=$2", [m.order_id, m.payload.reward_id],
           )).rows[0];
           if (!reward || reward.revoked_at || reward.redeemed_at || reward.expires_at.getTime()<=Date.now()) {
             await db.from("email_messages").update({state:"cancelled",last_error:"Промокод уже недоступен"}).eq("id",m.id).eq("claim",m.claim);
             continue;
           }
+          template.subject = template.subject.replace(/10\s*%/g, reward.percent + "%");
+          template.body = template.body.replace(/10\s*%/g, reward.percent + "%") + "\n\n" + REVIEW_PRICE_TERMS;
           values.promo_code=reward.code;
           values.promo_expires=rewardExpiry(reward.expires_at);
           url=siteUrl("/catalog"); label="Выбрать изделия";
@@ -333,8 +335,8 @@ export async function processEmailQueue() {
           label = "Оставить отзыв";
         } else {
           const reward = (
-            await getPool().query<{ code: string; expires_at: Date }>(
-              "select code,expires_at from public.review_rewards where id::text=$1 and source_market_sale_id=$2 and revoked_at is null and redeemed_at is null and expires_at>now()",
+            await getPool().query<{ code: string; percent: number; expires_at: Date }>(
+              "select code,percent,expires_at from public.review_rewards where id::text=$1 and source_market_sale_id=$2 and revoked_at is null and redeemed_at is null and expires_at>now()",
               [m.payload.reward_id, sale.id],
             )
           ).rows[0];
@@ -349,10 +351,11 @@ export async function processEmailQueue() {
               .eq("claim", m.claim);
             continue;
           }
+          template.subject = template.subject.replace(/10\s*%/g, reward.percent + "%");
           values.promo_code = reward.code;
           values.promo_expires = rewardExpiry(reward.expires_at);
           template.body =
-            "Спасибо, что нашли время написать. Вот обещанный код для следующего заказа на сайте.\n\nВаш персональный промокод: {{promo_code}}\n10% на керамику в следующем заказе до {{promo_expires}}. При оформлении укажите телефон из формы отзыва. Код действует один раз и не суммируется с другими промокодами. Доставка оплачивается полностью.\n\nДаша";
+            `Спасибо, что нашли время написать. Вот обещанный код для следующего заказа на сайте.\n\nВаш персональный промокод: {{promo_code}}\n${reward.percent}% на керамику в следующем заказе до {{promo_expires}}. При оформлении укажите телефон из формы отзыва. Код действует один раз и не суммируется с другими промокодами. Доставка оплачивается полностью. ${REVIEW_PRICE_TERMS}\n\nДаша`;
           url = siteUrl("/catalog");
           label = "Выбрать изделия";
         }

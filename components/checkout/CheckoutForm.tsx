@@ -16,7 +16,8 @@ import Image from "@/components/ui/StoreImage";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { formatPrice } from "@/lib/format-price";
-import ProductPrice, { SaleAmount, SaleDiscount } from "@/components/product/ProductPrice";
+import { REVIEW_PRICE_TERMS } from "@/lib/review-copy";
+import { SaleAmount, SaleDiscount } from "@/components/product/ProductPrice";
 import { newYearSavings } from "@/lib/new-year-sale";
 import { checkoutGoal, metrikaClientId, stopMetrika } from "@/lib/analytics/metrika";
 import { createOrder } from "@/lib/actions/orders";
@@ -65,7 +66,7 @@ export default function CheckoutForm({
   const [error, setError] = useState<string | null>(null);
 
   const [promoInput, setPromoInput] = useState("");
-  const [promo, setPromo] = useState<{code: string; discount: number; phone: string; expiresAt: string} | null>(null);
+  const [promo, setPromo] = useState<{code: string; discount: number; percent: number; lines: Record<string, number>; phone: string; expiresAt: string} | null>(null);
   const [promoPending, setPromoPending] = useState(false);
   const [promoError, setPromoError] = useState("");
   const [promoExpired, setPromoExpired] = useState(false);
@@ -218,6 +219,8 @@ export default function CheckoutForm({
   );
   const activePromo = promo && promo.phone === normalizeRussianPhone(formData.phone) && !promoExpired ? promo : null;
   const discount = activePromo?.discount ?? 0;
+  const displacedSavings = newYearSavings(initialItems.filter(item => (activePromo?.lines[item.id] ?? 0) > 0));
+  const couponSavings = discount + displacedSavings;
   async function applyPromo() {
     if (reviewOnly) return;
     const attempt = ++promoRequest.current;
@@ -228,7 +231,12 @@ export default function CheckoutForm({
       const result = await checkReviewPromo(promoInput, currentPhone);
       if (attempt !== promoRequest.current) return;
       if (result.error || !result.code) { setPromo(null); setPromoError(result.error ?? "Не удалось применить промокод."); }
-      else { setPromoExpired(false); setPromo({ code: result.code, discount: result.discount, expiresAt: result.expiresAt, phone: normalizeRussianPhone(currentPhone)! }); requestKey.current=null; }
+      else if (result.discount === 0) {
+        setPromo(null);
+        setPromoInput("");
+        setPromoError("У вас уже самая выгодная цена. Промокод сохранён для следующей покупки.");
+      }
+      else { setPromoExpired(false); setPromo({ code: result.code, discount: result.discount, percent: result.percent, lines: result.lines, expiresAt: result.expiresAt, phone: normalizeRussianPhone(currentPhone)! }); requestKey.current=null; }
     } catch { if (attempt === promoRequest.current) setPromoError("Не удалось проверить промокод. Попробуйте ещё раз."); }
     finally { if (attempt === promoRequest.current) setPromoPending(false); }
   }
@@ -664,7 +672,7 @@ export default function CheckoutForm({
 
             {/* Товары */}
             <div className="space-y-0">
-              {initialItems.map((item) => item.configuration ? <GardenCartItem key={item.id} item={item} /> : (
+              {initialItems.map((item) => item.configuration ? <GardenCartItem key={item.id} item={item} discount={activePromo?.lines[item.id] ?? 0} /> : (
                 <div
                   key={item.id}
                   className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 py-5 border-b border-stone-200 first:pt-0 last:border-b-0 md:gap-x-5"
@@ -694,7 +702,7 @@ export default function CheckoutForm({
                     )}
                   </div>
                   <p className="font-body text-copy text-stone-900 tabular-nums whitespace-nowrap">
-                    <ProductPrice product={item.product} quantity={item.quantity} />
+                    <SaleAmount amount={item.product.price * item.quantity - (activePromo?.lines[item.id] ?? 0)} savings={newYearSavings([item]) + (activePromo?.lines[item.id] ?? 0)} />
                   </p>
                 </div>
               ))}
@@ -728,8 +736,8 @@ export default function CheckoutForm({
                 <button type="button" onClick={applyPromo} disabled={pending || promoPending || reviewOnly || !promoInput.trim()}
                   className="border border-stone-300 px-3 text-ui disabled:opacity-50">{promoPending ? "Проверяем…" : "Применить"}</button>
               </div>
-              <p id="promo-help" className="text-caption text-stone-600">Персональный код проверяется по телефону. Скидка действует только на изделия.</p>
-              {activePromo && <p role="status" className="text-ui text-[#526444]">Скидка 10% применена: −{formatPrice(discount)}. <button type="button" className="underline" disabled={pending} onClick={()=>{setPromo(null);setPromoInput("");requestKey.current=null;}}>Убрать</button></p>}
+              <p id="promo-help" className="text-caption text-stone-600">Персональный код проверяется по телефону. {REVIEW_PRICE_TERMS}</p>
+              {activePromo && <p role="status" className="text-ui text-[#526444]">Применён промокод на {activePromo.percent}% от полной цены. <button type="button" className="underline" disabled={pending} onClick={()=>{setPromo(null);setPromoInput("");requestKey.current=null;}}>Убрать</button></p>}
               {promo && !activePromo && <p role="status" className="text-caption">Проверьте промокод повторно: телефон изменился или срок кода истёк.</p>}
               {(promoError || fieldErrors.promoCode) && <p role="alert" className="text-caption text-red-700">{promoError || fieldErrors.promoCode}</p>}
             </div>
@@ -739,11 +747,11 @@ export default function CheckoutForm({
                   Товары
                 </span>
                 <span className="font-body text-copy text-stone-900 tabular-nums whitespace-nowrap">
-                  <SaleAmount amount={totalPrice} savings={savings} />
+                  <SaleAmount amount={totalPrice-discount} savings={savings+discount} />
                 </span>
               </div>
-              <SaleDiscount savings={savings} />
-              {discount>0 && <div className="flex justify-between gap-6 text-ui text-[#526444]"><span>Скидка на изделия · 10%</span><span>−{formatPrice(discount)}</span></div>}
+              <SaleDiscount savings={savings-displacedSavings} />
+              {discount>0 && <div className="flex justify-between gap-6 text-ui text-[#526444]"><span>Промокод · {activePromo?.percent}%</span><span>−{formatPrice(couponSavings)}</span></div>}
               <div className="flex justify-between gap-6">
                 <span className="font-body text-copy text-stone-600">
                   Доставка

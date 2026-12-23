@@ -12,6 +12,7 @@ import { useId, useState } from "react";
 import StudioContactLink from "./StudioContactLink";
 import TruffleOrderDetails, { PartnerBuyLink } from "./TruffleOrderDetails";
 import { motion, AnimatePresence } from "framer-motion";
+import { hasNewYearDiscount } from "@/lib/new-year-sale";
 import ProductPrice from "./ProductPrice";
 import type { Product } from "@/types";
 import PurchaseHelp from "@/components/shop/PurchaseHelp";
@@ -55,8 +56,11 @@ export default function ProductInfo({
         <h1 className="font-display text-section leading-tight text-stone-900 [overflow-wrap:anywhere]">
           {bindPrepositions(productTitle(product.name, product.category))}
         </h1>
-        <p className="font-body text-[20px] lg:text-[22px] font-normal text-stone-900">
+        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-body text-[20px] lg:text-[22px] font-normal text-stone-900">
           <ProductPrice product={product} />
+          {hasNewYearDiscount(product) && (
+            <span className="text-ui text-[#792637]">Новогодняя распродажа</span>
+          )}
         </p>
       </div>
 

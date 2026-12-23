@@ -181,8 +181,17 @@ export async function getProductsByIds(ids: string[]): Promise<Product[]> {
   if (error) throw new Error("CATALOGUE_UNAVAILABLE");
   return (data ?? []).filter(row => !reviewHidden.products.includes(row.id)).map(row=>mapProduct(row as unknown as ProductRow));
 }
+const studioCollection = ["nevidimka", "potseluy", "kolybelny", "solnyshko", "sad"];
+
 export async function getRelatedProducts(categoryId: string, excludeSlug: string, limit=4) {
-  const candidates = (await getProducts()).filter(p=>p.slug!==excludeSlug).sort((a,b)=>Number(b.category_id===categoryId)-Number(a.category_id===categoryId));
+  const catalogue = await getProducts();
+  if (studioCollection.includes(excludeSlug)) {
+    return studioCollection.flatMap(slug => {
+      const sibling = catalogue.find(product => product.slug === slug && slug !== excludeSlug);
+      return sibling ? [sibling] : [];
+    }).slice(0, limit);
+  }
+  const candidates = catalogue.filter(p=>p.slug!==excludeSlug).sort((a,b)=>Number(b.category_id===categoryId)-Number(a.category_id===categoryId));
   return orderTrufflePlates(candidates).slice(0,limit);
 }
 export async function getProductsByCategory(slug?: string) {

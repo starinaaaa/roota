@@ -56,7 +56,7 @@ export default function ProductInfo({
           {bindPrepositions(productTitle(product.name, product.category))}
         </h1>
         <p className="font-body text-[20px] lg:text-[22px] font-normal text-stone-900">
-          {<ProductPrice product={product} />}
+          <ProductPrice product={product} />
         </p>
       </div>
 

@@ -8,7 +8,7 @@ import Link from "next/link";
 import Image from "@/components/ui/StoreImage";
 import { motion, useInView } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { formatPrice } from "@/lib/format-price";
+import ProductPrice, { SaleBadge } from "@/components/product/ProductPrice";
 import CardActions from "@/components/product/CardActions";
 import type { Product } from "@/types";
 
@@ -171,6 +171,7 @@ function ProductCardFeatured({
           )}
 
           {/* Статус: нет в наличии / мало на складе */}
+          <SaleBadge product={product} />
           {productBadge(product) && (
             <div className="absolute top-4 left-4">
               <span className="font-body text-caption tracking-[0.08em] uppercase inline-block bg-stone-50/90 text-stone-600 px-2.5 py-1.5">
@@ -195,7 +196,7 @@ function ProductCardFeatured({
             {bindPrepositions(productTitle(product.name, product.category))}
           </p>
           <p className="mt-auto font-normal font-body text-ui text-stone-900">
-            {product.configurator === "garden" ? "Поштучно от 250 ₽ · Свой набор" : bindPrepositions(formatPrice(product.price))}
+            {product.configurator === "garden" ? "Поштучно от 250 ₽ · Свой набор" : <ProductPrice product={product} />}
           </p>
         </div>
       </Link>

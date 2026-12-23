@@ -6,7 +6,7 @@ import { bindPrepositions } from "@/lib/typography";
 import Link from "next/link";
 import Image from "@/components/ui/StoreImage";
 import { motion } from "framer-motion";
-import { formatPrice } from "@/lib/format-price";
+import ProductPrice, { SaleBadge } from "@/components/product/ProductPrice";
 import CardActions from "./CardActions";
 import type { Product } from "@/types";
 
@@ -67,6 +67,7 @@ export default function RelatedProducts({ products, heading = "Другие ра
                   )}
 
                   {/* Статус: нет в наличии / мало на складе */}
+                  <SaleBadge product={p} />
                   {showBadges && productBadge(p) && (
                     <div className="absolute top-4 left-4">
                       <span className="font-body text-caption tracking-[0.08em] uppercase inline-block bg-stone-50/90 text-stone-600 px-2.5 py-1.5">
@@ -81,7 +82,7 @@ export default function RelatedProducts({ products, heading = "Другие ра
                   {bindPrepositions(productTitle(p.name, p.category))}
                 </p>
                 <p className="mt-auto pt-1 font-body text-copy font-normal text-stone-900">
-                  {p.configurator === "garden" ? "Поштучно от 250 ₽ · Свой набор" : bindPrepositions(formatPrice(p.price))}
+                  {p.configurator === "garden" ? "Поштучно от 250 ₽ · Свой набор" : <ProductPrice product={p} />}
                 </p>
               </Link>
 

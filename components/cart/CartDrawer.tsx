@@ -8,7 +8,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { useCartUI } from "@/contexts/CartUIContext";
 import { useCart } from "@/hooks/useCart";
-import { formatPrice } from "@/lib/format-price";
+import { SaleAmount, SaleDiscount } from "@/components/product/ProductPrice";
+import { newYearSavings } from "@/lib/new-year-sale";
 import CartLineItem from "./CartLineItem";
 import GardenCartItem from "@/components/garden/GardenCartItem";
 
@@ -78,6 +79,7 @@ export default function CartDrawer() {
     };
   }, [isOpen, closeDrawer]);
 
+  const savings = newYearSavings(items);
   const totalItems = items.reduce((sum, i) => sum + i.quantity, 0);
   const totalPrice = items.reduce(
     (sum, i) => sum + i.product.price * i.quantity,
@@ -181,14 +183,16 @@ export default function CartDrawer() {
             {items.length > 0 && (
               <div className="shrink-0 px-6 sm:px-[42px] pb-6 sm:pb-12 pt-5 border-t border-stone-100">
                 {/* Итого — mb-6→mb-9, text ×1.5 */}
-                <div className="flex items-baseline justify-between mb-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 mb-4">
                   <span className="font-body text-ui tracking-[0.08em] uppercase text-stone-600">
                     Сумма товаров
                   </span>
                   <span className="font-body text-price tracking-[0.04em] text-stone-900 tabular-nums">
-                    {bindPrepositions(formatPrice(totalPrice))}
+                    <SaleAmount amount={totalPrice} savings={savings} />
                   </span>
                 </div>
+
+                {savings > 0 && <div className="mb-4"><SaleDiscount savings={savings} /></div>}
 
                 {/* Кнопка оформления — text ×1.5: 1.6rem→2.4rem, arrow ×1.5: 20→30 */}
                 <button

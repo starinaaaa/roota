@@ -6,7 +6,7 @@ import { bindPrepositions } from "@/lib/typography";
 import Image from "@/components/ui/StoreImage";
 import Link from "next/link";
 import { Minus, Plus, X } from "lucide-react";
-import { formatPrice } from "@/lib/format-price";
+import ProductPrice from "@/components/product/ProductPrice";
 import type { CartItem } from "@/types";
 
 type Props = {
@@ -61,7 +61,7 @@ export default function CartLineItem({
               {bindPrepositions(productTitle(product.name, product.category))}
             </Link>
             <span className="font-body text-price tracking-[0.06em] text-stone-900 shrink-0 tabular-nums">
-              {bindPrepositions(formatPrice(product.price * quantity))}
+              <ProductPrice product={product} quantity={quantity} />
             </span>
           </div>
           {item.purchase_mode === "preorder" && (
@@ -147,7 +147,7 @@ export default function CartLineItem({
               {bindPrepositions(productTitle(product.name, product.category))}
             </Link>
             <p className="font-display text-copy text-stone-900 mt-1">
-              {bindPrepositions(formatPrice(product.price))}
+              <ProductPrice product={product} />
             </p>
           </div>
           <button
@@ -197,7 +197,7 @@ export default function CartLineItem({
           </div>
 
           <p className="font-display text-price text-stone-900">
-            {bindPrepositions(formatPrice(product.price * quantity))}
+            <ProductPrice product={product} quantity={quantity} />
           </p>
         </div>
       </div>

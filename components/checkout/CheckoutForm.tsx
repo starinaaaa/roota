@@ -16,6 +16,8 @@ import Image from "@/components/ui/StoreImage";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { formatPrice } from "@/lib/format-price";
+import ProductPrice, { SaleAmount, SaleDiscount } from "@/components/product/ProductPrice";
+import { newYearSavings } from "@/lib/new-year-sale";
 import { checkoutGoal, metrikaClientId, stopMetrika } from "@/lib/analytics/metrika";
 import { createOrder } from "@/lib/actions/orders";
 import { checkReviewPromo } from "@/lib/actions/review-rewards";
@@ -209,6 +211,7 @@ export default function CheckoutForm({
     draftReady && !pending && !reviewOnly,
   );
 
+  const savings = newYearSavings(initialItems);
   const totalPrice = initialItems.reduce(
     (sum, i) => sum + i.product.price * i.quantity,
     0,
@@ -691,9 +694,7 @@ export default function CheckoutForm({
                     )}
                   </div>
                   <p className="font-body text-copy text-stone-900 tabular-nums whitespace-nowrap">
-                    {bindPrepositions(
-                      formatPrice(item.product.price * item.quantity),
-                    )}
+                    <ProductPrice product={item.product} quantity={item.quantity} />
                   </p>
                 </div>
               ))}
@@ -738,9 +739,10 @@ export default function CheckoutForm({
                   Товары
                 </span>
                 <span className="font-body text-copy text-stone-900 tabular-nums whitespace-nowrap">
-                  {bindPrepositions(formatPrice(totalPrice))}
+                  <SaleAmount amount={totalPrice} savings={savings} />
                 </span>
               </div>
+              <SaleDiscount savings={savings} />
               {discount>0 && <div className="flex justify-between gap-6 text-ui text-[#526444]"><span>Скидка на изделия · 10%</span><span>−{formatPrice(discount)}</span></div>}
               <div className="flex justify-between gap-6">
                 <span className="font-body text-copy text-stone-600">
@@ -761,7 +763,7 @@ export default function CheckoutForm({
                   {bindPrepositions(deliveryEstimateLabel(quote.estimatedDays))}
                 </p>
               )}
-              <div className="flex justify-between items-baseline gap-5 border-t border-stone-200 pt-6 md:pt-7">
+              <div className="flex flex-wrap justify-between items-baseline gap-5 border-t border-stone-200 pt-6 md:pt-7">
                 <span className="font-body text-ui tracking-[0.08em] uppercase text-stone-600">
                   {bindPrepositions(
                     courier
@@ -772,7 +774,7 @@ export default function CheckoutForm({
                   )}
                 </span>
                 <span className="font-display text-[2rem] leading-none md:text-section text-stone-900 tabular-nums whitespace-nowrap">
-                  {bindPrepositions(formatPrice(finalTotal ?? totalPrice-discount))}
+                  <SaleAmount amount={finalTotal ?? totalPrice-discount} savings={savings + discount} />
                 </span>
               </div>
             </div>

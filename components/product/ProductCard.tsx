@@ -9,7 +9,8 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "@/components/ui/StoreImage";
 import { motion } from "framer-motion";
-import { formatPrice } from "@/lib/format-price";
+import { hasNewYearDiscount } from "@/lib/new-year-sale";
+import ProductPrice from "./ProductPrice";
 import CardActions from "./CardActions";
 import type { Product } from "@/types";
 
@@ -62,6 +63,12 @@ export default function ProductCard({ product, index = 0 }: Props) {
             </div>
           )}
 
+          {hasNewYearDiscount(product) && (
+            <span className="absolute bottom-4 left-4 right-auto bg-[#792637] px-3 py-1.5 font-body text-caption tracking-wide text-white">
+              Новогодняя распродажа
+            </span>
+          )}
+
           {/* Статус: нет в наличии / мало на складе */}
           {productBadge(product) && (
             <div className="absolute top-4 left-4">
@@ -83,7 +90,7 @@ export default function ProductCard({ product, index = 0 }: Props) {
           <p className="mt-auto font-normal font-body text-copy text-stone-900">
             {product.configurator === "garden"
               ? "Поштучно от 250 ₽ · Наборы от 8 деталей"
-              : bindPrepositions(formatPrice(product.price))}
+              : <ProductPrice product={product} />}
           </p>
         </div>
       </Link>

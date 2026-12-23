@@ -12,7 +12,7 @@ import { useId, useState } from "react";
 import StudioContactLink from "./StudioContactLink";
 import TruffleOrderDetails, { PartnerBuyLink } from "./TruffleOrderDetails";
 import { motion, AnimatePresence } from "framer-motion";
-import { formatPrice } from "@/lib/format-price";
+import ProductPrice from "./ProductPrice";
 import type { Product } from "@/types";
 import PurchaseHelp from "@/components/shop/PurchaseHelp";
 
@@ -56,7 +56,7 @@ export default function ProductInfo({
           {bindPrepositions(productTitle(product.name, product.category))}
         </h1>
         <p className="font-body text-[20px] lg:text-[22px] font-normal text-stone-900">
-          {bindPrepositions(formatPrice(product.price))}
+          {<ProductPrice product={product} />}
         </p>
       </div>
 

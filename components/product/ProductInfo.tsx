@@ -1,6 +1,7 @@
 "use client";
 import { isTruffleCollectionPlate } from "@/lib/truffle-collection";
 import TruffleCollectionDescription from "./TruffleCollectionDescription";
+import { unavailableLabel } from "@/lib/product-badge";
 import { isOrnamentCategory } from "@/lib/ornaments";
 import ProductSpecs from "./ProductSpecs";
 import PreorderNotice from "./PreorderNotice";
@@ -194,7 +195,7 @@ export default function ProductInfo({
                 disabled
                 className="w-full border border-stone-200 px-8 py-4 font-body text-ui uppercase tracking-[0.08em] text-stone-400 cursor-not-allowed"
               >
-                Скоро в наличии
+                {unavailableLabel(product)}
               </button>
             )}
             <button

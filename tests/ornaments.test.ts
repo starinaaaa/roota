@@ -1,3 +1,4 @@
+import { productBadge, unavailableLabel } from "../lib/product-badge";
 import { productTitle } from "../lib/product-title";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -54,4 +55,13 @@ test("ornaments omit old tableware fields without changing cups", () => {
   assert.doesNotMatch(html, /Объём|Посудомоечная|Микроволновая/);
   assert.match(html, /Глина.*10 см.*70 г/);
   assert.match(specs(cup), /Объём.*1 мл.*Посудомоечная.*Микроволновая/);
+});
+
+test("only sold-out ornaments show Распродали", () => {
+  const sold = { ...star, in_stock: false, stock_qty: 0 };
+  assert.equal(productBadge(sold), "Распродали");
+  assert.equal(unavailableLabel(sold), "Распродали");
+  assert.equal(productBadge({ ...sold, product_kind: "unique" }), "Распродали");
+  assert.equal(productBadge({ ...sold, category: cup.category }), "Скоро в наличии");
+  assert.equal(productBadge({ ...sold, in_stock: true, stock_qty: 1 }), "Осталась 1 шт.");
 });

@@ -23,9 +23,10 @@ export function ornamentOptions(product: Product, catalog: Product[]) {
   if (!isOrnamentCategory(product.category?.name)) return [];
   return catalog
     .filter((item) => item.category_id === product.category_id)
-    .map(({ slug, name, primary_image_url }) => ({
+    .map(({ slug, name, primary_image_url, in_stock, stock_qty }) => ({
       slug,
       label: ornamentLabel(name),
       image: primary_image_url,
+      soldOut: !in_stock || stock_qty === 0,
     }));
 }

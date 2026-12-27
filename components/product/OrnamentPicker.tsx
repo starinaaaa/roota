@@ -19,7 +19,10 @@ function Thumbnail({ option }: { option: Options[number] }) {
           className="size-10 shrink-0 rounded-sm object-cover"
         />
       )}
-      <span className="min-w-0 [overflow-wrap:anywhere]">{option.label}</span>
+      <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{option.label}</span>
+      {option.soldOut && (
+        <span className="shrink-0 text-sm text-stone-600">Распродали</span>
+      )}
     </>
   );
 }
@@ -65,7 +68,7 @@ export default function OrnamentPicker({
         <Thumbnail option={current} />
         <span
           aria-hidden
-          className="ml-auto size-2.5 shrink-0 rotate-45 border-b border-r group-open:rotate-225"
+          className="size-2.5 shrink-0 rotate-45 border-b border-r group-open:rotate-225"
         />
       </summary>
       <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-[min(22rem,45vh)] overflow-y-auto rounded-sm border border-stone-200 bg-white shadow-md">

@@ -65,3 +65,15 @@ test("only sold-out ornaments show Распродали", () => {
   assert.equal(productBadge({ ...sold, category: cup.category }), "Скоро в наличии");
   assert.equal(productBadge({ ...sold, in_stock: true, stock_qty: 1 }), "Осталась 1 шт.");
 });
+
+test("picker marks only unavailable ornaments and keeps their links", () => {
+  const available = { ...star, in_stock: true, stock_qty: 1 };
+  const sold = { ...star, slug: "sold", name: "Ослик", in_stock: false, stock_qty: 0 };
+  const options = ornamentOptions(available, [available, sold]);
+  for (const slug of [available.slug, sold.slug]) {
+    const html = renderToStaticMarkup(createElement(OrnamentPicker, { slug, options }));
+    assert.equal(html.match(/Распродали/g)?.length, 1);
+    assert.match(html, /Ослик<\/span><span[^>]*>Распродали/);
+    if (slug === available.slug) assert.match(html, /href="\/product\/sold"/);
+  }
+});

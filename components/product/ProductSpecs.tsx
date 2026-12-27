@@ -1,23 +1,25 @@
+import { isOrnamentCategory } from "@/lib/ornaments";
 import { bindPrepositions } from "@/lib/typography";
 import type { Product } from "@/types";
 
 export default function ProductSpecs({ product }: { product: Product }) {
+  const ornament = isOrnamentCategory(product.category?.name);
   const rows: { label: string; value: string }[] = [];
 
   if (product.material != null && product.material !== "")
     rows.push({ label: "Материал", value: product.material });
   if (product.dimensions != null && product.dimensions !== "")
     rows.push({ label: "Размер", value: product.dimensions });
-  if (product.capacity_ml != null)
+  if (!ornament && product.capacity_ml != null)
     rows.push({ label: "Объём", value: `${product.capacity_ml} мл` });
   if (product.weight != null && product.weight !== "")
     rows.push({ label: "Вес", value: product.weight });
-  if (product.dishwasher_safe != null)
+  if (!ornament && product.dishwasher_safe != null)
     rows.push({
       label: "Посудомоечная машина",
       value: product.dishwasher_safe ? "Можно" : "Нельзя",
     });
-  if (product.microwave_safe != null)
+  if (!ornament && product.microwave_safe != null)
     rows.push({
       label: "Микроволновая печь",
       value: product.microwave_safe ? "Можно" : "Нельзя",

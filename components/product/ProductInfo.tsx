@@ -1,6 +1,7 @@
 "use client";
 import { isTruffleCollectionPlate } from "@/lib/truffle-collection";
 import TruffleCollectionDescription from "./TruffleCollectionDescription";
+import { isOrnamentCategory } from "@/lib/ornaments";
 import ProductSpecs from "./ProductSpecs";
 import PreorderNotice from "./PreorderNotice";
 import { shopFeatures } from "@/lib/shop-features";
@@ -19,6 +20,7 @@ import PurchaseHelp from "@/components/shop/PurchaseHelp";
 
 type Props = {
   product: Product;
+  children?: React.ReactNode;
   cartQty: number;
   pending?: boolean;
   adding?: boolean;
@@ -30,6 +32,7 @@ type Props = {
 
 export default function ProductInfo({
   product,
+  children,
   cartQty,
   pending = false,
   adding = false,
@@ -66,6 +69,7 @@ export default function ProductInfo({
 
       {product.truffle_purchase_url && <div className="-mt-3 lg:hidden"><PartnerBuyLink partnerUrl={product.truffle_purchase_url} /></div>}
 
+      {children}
       {shopFeatures.wishlist && (
         <FavoriteButton productId={product.id} configuration={null} />
       )}
@@ -209,7 +213,7 @@ export default function ProductInfo({
       <div className="divider" />
 
       {/* Уход за изделием — аккордеон */}
-      <Accordion
+      {!isOrnamentCategory(product.category?.name) && <Accordion
         label="Уход за изделием"
         open={careOpen}
         onToggle={() => setCareOpen((v) => !v)}
@@ -218,7 +222,7 @@ export default function ProductInfo({
           product.care ||
             "Избегайте резких перепадов температур. Допустимые способы использования указаны в характеристиках изделия.",
         )}
-      </Accordion>
+      </Accordion>}
 
       {/* Ручная работа */}
       <Accordion

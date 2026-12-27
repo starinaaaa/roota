@@ -1,4 +1,6 @@
 import { shopFeatures } from "@/lib/shop-features";
+import { isOrnamentCategory, ornamentOptions } from "@/lib/ornaments";
+import OrnamentPicker from "@/components/product/OrnamentPicker";
 import { gardenConfigurationSchema } from "@/lib/garden";
 import { Suspense } from "react";
 import { bindPrepositions } from "@/lib/typography";
@@ -67,6 +69,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
     notFound();
   }
 
+  const options = isOrnamentCategory(product.category?.name)
+    ? ornamentOptions(product, await getProducts()) : [];
   const inCart = cartItems.some((i) => i.product_id === product.id);
   const site =
     product.configurator === "garden" ? await getSiteContent() : null;
@@ -141,7 +145,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
                 telegram={site!.telegram}
               />
             ) : (
-              <ProductClientWrapper product={product} inCart={inCart} />
+              <ProductClientWrapper product={product} inCart={inCart}>
+                {options.length > 1 && <OrnamentPicker key={slug} slug={slug} options={options} />}
+              </ProductClientWrapper>
             )}
           </div>
         </div>

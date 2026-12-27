@@ -9,10 +9,11 @@ import type { Product } from "@/types";
 
 type Props = {
   product: Product;
+  children?: React.ReactNode;
   inCart?: boolean; // kept for server compat, actual qty comes from context
 };
 
-export default function ProductClientWrapper({ product }: Props) {
+export default function ProductClientWrapper({ product, children }: Props) {
   const [stockModal, setStockModal] = useState<{
     availableQty: number;
     tab?: "waitlist" | "preorder";
@@ -60,7 +61,9 @@ export default function ProductClientWrapper({ product }: Props) {
         onDecrement={handleDecrement}
         onUnavailable={() => setStockModal({ availableQty: 0 })}
         onPreorder={() => setStockModal({ availableQty: 0, tab: "preorder" })}
-      />
+      >
+        {children}
+      </ProductInfo>
 
       {/* StockLimitModal: shown when addItem reports stock error */}
       <AnimatePresence>

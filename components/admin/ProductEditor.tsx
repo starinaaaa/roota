@@ -1,4 +1,5 @@
 "use client";
+import { isOrnamentCategory, ornamentLabel, ornamentTitle } from "@/lib/ornaments";
 import ActionStatus from "@/components/ui/ActionStatus";
 import { useRef, useState, useTransition } from "react";
 import Image from "next/image";
@@ -76,6 +77,7 @@ export default function ProductEditor({
     [pending, start] = useTransition(),
     router = useRouter(),
     dragIndex = useRef<number | null>(null);
+  const ornament = isOrnamentCategory(categoryOptions.find(c => c.id === data.category_id)?.name);
   const set = <K extends keyof ProductInput>(key: K, value: ProductInput[K]) =>
     setData((v) => ({ ...v, [key]: value }));
   function addCategory() {
@@ -159,7 +161,13 @@ export default function ProductEditor({
           try {
             const result = await saveProduct(
               id,
-              data,
+              ornament ? {
+                ...data,
+                name: ornamentLabel(data.name),
+                capacity_ml: null,
+                dishwasher_safe: null,
+                microwave_safe: null,
+              } : data,
               images.map(({ preview_url, ...image }) => {
                 void preview_url;
                 return image;
@@ -198,7 +206,15 @@ export default function ProductEditor({
         </div>
       </div>
       <section className="admin-card grid md:grid-cols-2 gap-5">
-        {text("name", "Название *", 150)}
+        {ornament ? (
+          <div>
+            {text("name", "Название *", 150)}
+            <p className="text-sm text-stone-600 mt-1">
+              {data.name.trim() ? ornamentTitle(data.name) : "Например, Вифлеемская звезда"}.
+              После публикации игрушка появится в списке вариантов у всех игрушек категории.
+            </p>
+          </div>
+        ) : text("name", "Название *", 150)}
         {text("slug", "Адрес страницы *", 120)}
         <label className="md:col-span-2">
           Описание
@@ -317,7 +333,7 @@ export default function ProductEditor({
         {text("material", "Материал", 300)}
         {text("dimensions", "Размеры", 300)}
         {text("weight", "Вес", 100)}
-        <label className="admin-label">
+        {!ornament && <label className="admin-label">
           Объём, мл (для чашек и стаканов)
           <input
             type="number"
@@ -334,7 +350,7 @@ export default function ProductEditor({
               })
             }
           />
-        </label>
+        </label>}
         <label className="admin-label">
           Тип изделия
           <select
@@ -366,7 +382,7 @@ export default function ProductEditor({
             Резервы уже вычтены из этого количества.
           </span>
         </label>
-        <label className="md:col-span-2">
+        {!ornament && <label className="md:col-span-2">
           Уход за изделием
           <textarea
             className="admin-input"
@@ -375,8 +391,8 @@ export default function ProductEditor({
             rows={4}
             maxLength={2000}
           />
-        </label>
-        {(["dishwasher_safe", "microwave_safe"] as const).map((key) => (
+        </label>}
+        {!ornament && (["dishwasher_safe", "microwave_safe"] as const).map((key) => (
           <label key={key}>
             {key === "dishwasher_safe"
               ? "Посудомоечная машина"

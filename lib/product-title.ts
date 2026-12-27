@@ -1,3 +1,5 @@
+import { isOrnamentCategory, ornamentTitle } from "./ornaments";
+
 type Category = { slug?: string; name?: string };
 const singular: Record<string, string> = {
   plates: "Тарелка",
@@ -10,6 +12,7 @@ const singular: Record<string, string> = {
 };
 /** Keep existing descriptive names intact; add the category to named designs. */
 export function productTitle(name: string, category?: Category | null): string {
+  if (isOrnamentCategory(category?.name)) return ornamentTitle(name);
   if (category?.slug === "objects") return name;
   const kind = singular[category?.slug ?? ""] ?? category?.name;
   if (

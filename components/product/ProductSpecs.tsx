@@ -47,6 +47,11 @@ export default function ProductSpecs({ product }: { product: Product }) {
       <p className="font-body text-caption text-stone-600 italic mt-4">
         Каждое изделие немного отличается — это часть ручной работы
       </p>
+      <p className="font-body text-caption text-stone-600 italic mt-2">
+        {bindPrepositions(
+          "Из-за особенностей цветопередачи вашего экрана оттенок изделия на фото может немного отличаться от реального.",
+        )}
+      </p>
     </div>
   );
 }

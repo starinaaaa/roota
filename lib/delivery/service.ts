@@ -52,18 +52,20 @@ export async function deliveryContext(
       ...(i.configuration ? { configuration: i.configuration, line_id: i.id } : {}),
     })),
   );
-  const { data: plateCategory, error: categoryError } =
+  const { data: categories, error: categoryError } =
     await createServerClient()
       .from("categories")
-      .select("id")
-      .eq("slug", "plates")
-      .single();
+      .select("id,slug")
+      .in("slug", ["plates", "elochnye-igrushki"]);
+  const plateCategory = categories?.find((c: { slug: string }) => c.slug === "plates");
+  const ornaments = categories?.find((c: { slug: string }) => c.slug === "elochnye-igrushki");
   if (categoryError || !plateCategory)
     throw new Error("Не удалось проверить категорию упаковки.");
   const packing = (splitShipments ? splitDispatchPacking : packingForParcels)(
     items,
     rules as PackingRule[],
     plateCategory.id,
+    ornaments?.id,
   );
   const days = Number(process.env.OZON_HANDLING_DAYS);
   const productionDays = Math.max(

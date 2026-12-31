@@ -110,11 +110,12 @@ export function packingFor(
     );
   return matches[0];
 }
-// Only plates use the two-per-box policy. Other compositions still require an exact rule.
+// Plates and ornaments each use their own two-per-box rules.
 export function packingForParcels(
   items: DeliveryContext["items"],
   rules: PackingRule[],
   plateCategoryId: string,
+  ornamentCategoryId?: string,
 ): PackingRule {
   const gardens = items.filter(item => item.configuration);
   if (gardens.length) {
@@ -128,13 +129,28 @@ export function packingForParcels(
     });
     const rest = items.filter(item => !item.configuration);
     if (rest.length) {
-      const other = packingForParcels(rest, rules, plateCategoryId);
+      const other = packingForParcels(rest, rules, plateCategoryId, ornamentCategoryId);
       parcels.push(...(other.parcels ?? [{ items: rest, packing: other }]));
     }
     if (parcels.length > 100) throw new Error("В одном заказе можно отправить не более 100 посылок.");
     return { ...parcels[0].packing, parcels };
   }
-  if (!items.length || items.some((i) => i.category_id !== plateCategoryId))
+  const ornaments = ornamentCategoryId
+    ? items.filter((item) => item.category_id === ornamentCategoryId)
+    : [];
+  if (ornaments.length && ornaments.length < items.length) {
+    const rest = items.filter((item) => item.category_id !== ornamentCategoryId);
+    const toys = packingForParcels(ornaments, rules, plateCategoryId, ornamentCategoryId);
+    const other = packingForParcels(rest, rules, plateCategoryId);
+    const parcels = [
+      ...toys.parcels!,
+      ...(other.parcels ?? [{ items: rest, packing: other }]),
+    ];
+    if (parcels.length > 100)
+      throw new Error("В одном заказе можно отправить не более 100 посылок.");
+    return { ...parcels[0].packing, parcels };
+  }
+  if (!items.length || (!ornaments.length && items.some((i) => i.category_id !== plateCategoryId)))
     return packingFor(items, rules);
   const parcels: NonNullable<PackingRule["parcels"]> = [];
   let current: DeliveryContext["items"] = [];

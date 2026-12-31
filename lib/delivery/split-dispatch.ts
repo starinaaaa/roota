@@ -8,6 +8,7 @@ export function splitDispatchPacking(
   items: DeliveryContext["items"],
   rules: PackingRule[],
   categoryId: string,
+  ornamentCategoryId?: string,
 ): PackingRule {
   const groups: DispatchGroup[] = ["stock", "preorder"];
   if (
@@ -26,7 +27,7 @@ export function splitDispatchPacking(
       (item) =>
         (item.purchase_mode === "preorder" ? "preorder" : "stock") === group,
     );
-    const plan = packingForParcels(groupItems, rules, categoryId);
+    const plan = packingForParcels(groupItems, rules, categoryId, ornamentCategoryId);
     return (plan.parcels ?? [{ items: groupItems, packing: plan }]).map(
       (p) => ({ ...p, dispatch_group: group }),
     );

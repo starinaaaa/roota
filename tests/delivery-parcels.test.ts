@@ -227,3 +227,22 @@ test("Ozon cancellation accepts an empty acknowledgement body", async () => {
     {},
   );
 });
+
+test("ornaments ship in pairs with a lighter last box and stay separate from plates", () => {
+  const boxes = rules.slice(0, 2).map((rule, index) => ({
+    ...rule,
+    id: 'toy-' + index,
+    composition: [{ category_id: "toys", quantity: index + 1 }],
+    weight_g: index ? 210 : 140,
+    length_mm: 165, width_mm: 155, height_mm: 55,
+  }));
+  const toy = { ...item, category_id: "toys", product_id: "angel" };
+  const plan = (items: DeliveryContext["items"]) =>
+    packingForParcels(items, [...rules, ...boxes], "plates", "toys").parcels!;
+  for (const [quantity, weights] of [[1, [140]], [2, [210]], [3, [210, 140]], [4, [210, 210]], [5, [210, 210, 140]]] as const) {
+    assert.deepEqual(plan([{ ...toy, quantity }]).map(p => p.packing.weight_g), weights);
+  }
+  const mixed = plan([toy, item, { ...toy, product_id: "star", quantity: 2 }]);
+  assert.deepEqual(mixed.map(p => p.packing.weight_g), [210, 140, 600]);
+  assert.deepEqual(mixed[0].items.map(i => i.product_id), ["angel", "star"]);
+});

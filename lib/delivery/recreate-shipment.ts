@@ -104,6 +104,7 @@ export async function recreatePaidShipment({
         items,
         rules as PackingRule[],
         plateCategory?.id ?? "plates",
+        rawItems.find((i) => i.category_slug === "elochnye-igrushki")?.category_id,
       ),
       ...(order.delivery_details.packing?.delivery_packaging_fee !== undefined
         ? {
